@@ -3,6 +3,14 @@
     $http.defaults.headers.post.RequestVerificationToken = token ? token.value : "";
 
 
+    this.GetLayoutDataFunc = function () {
+        return $http.get("/Main/GetLayoutData", { timeout: 15000 });
+    };
+
+    this.LogoutFunc = function () {
+        return $http.post("/Main/Logout", {});
+    };
+
     this.GetMembersFunc = function () {
         return $http.get("/Main/GetMembers");
     };
@@ -43,11 +51,14 @@
     this.LoginFunc = function (username, password) {
         return $http.post("/Main/Login", { username: username, password: password });
     };
+    this.GetMembershipStatusesFunc = function () {
+        return $http.get("/Main/GetMembershipStatuses");
+    };
     this.GetCMSDataFunc = function () {
-        return $http.get("/Main/GetCMSData");
+        return $http.get("/Main/GetCMSData", { timeout: 30000 });
     };
     this.GetDashboardDataFunc = function (year) {
-        return $http.get("/Main/GetDashboardData", { params: { year: year } });
+        return $http.get("/Main/GetDashboardData", { params: { year: year }, timeout: 30000 });
     };
     this.SavePageFunc = function (data) {
         return $http.post("/Main/SavePage", data);

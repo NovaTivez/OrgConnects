@@ -1039,6 +1039,7 @@
     <Content Include="Views\Main\CMS.cshtml" />
     <Content Include="Views\Main\Dashboard.cshtml" />
     <Content Include="Views\Main\Profile.cshtml" />
+    <Content Include="Views\Main\AnnouncementsPage.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

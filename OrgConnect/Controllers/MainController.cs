@@ -15,20 +15,40 @@ namespace OrgConnect.Controllers
 {
     public class MainController : Controller
     {
-        protected override void OnActionExecuted(ActionExecutedContext filterContext)
+        [HttpGet]
+        public JsonResult GetLayoutData()
         {
-            base.OnActionExecuted(filterContext);
-            if (filterContext.Exception != null || !(filterContext.Result is ViewResult)) return;
-            using (var db = new OrgConnectContext())
+            Response.Cache.SetNoStore();
+            try
             {
-                ViewBag.FooterSettings = db.tbl_organization_settings.OrderBy(x => x.settingID).FirstOrDefault();
-                ViewBag.ShowAdmin = IsAdmin(db);
-                if (ViewBag.ShowAdmin)
+                using (var db = new OrgConnectContext())
                 {
-                    int id = CurrentUserID();
-                    ViewBag.AdminName = db.tbl_members.Where(x => x.userID == id)
-                        .Select(x => x.firstName + " " + x.lastName).FirstOrDefault();
+                    int userID = CurrentUserID();
+                    bool loggedIn = userID != 0 && db.tbl_users.Any(x => x.userID == userID && x.isActive == 1);
+                    bool isAdmin = loggedIn && IsAdmin(db);
+                    string adminName = isAdmin ? db.tbl_members.Where(x => x.userID == userID)
+                        .Select(x => x.firstName + " " + x.lastName).FirstOrDefault() : "";
+
+                    var contact = db.tbl_organization_settings.OrderBy(x => x.settingID)
+                        .Select(x => new
+                        {
+                            OfficeAddress = x.officeAddress,
+                            ContactEmail = x.contactEmail,
+                            ContactNumber = x.contactNumber
+                        }).FirstOrDefault();
+
+                    return Json(new
+                    {
+                        IsLoggedIn = loggedIn,
+                        IsAdmin = isAdmin,
+                        AdminName = adminName,
+                        Contact = contact
+                    }, JsonRequestBehavior.AllowGet);
                 }
+            }
+            catch (Exception)
+            {
+                return Error("Could not load navigation details.", 500);
             }
         }
 
@@ -44,13 +64,26 @@ namespace OrgConnect.Controllers
                 var page = db.tbl_content_pages.FirstOrDefault(x => x.pageKey == "home");
                 ViewBag.WelcomeMessage = page == null ? "Connecting Members. Building Communities." : page.pageTitle;
                 ViewBag.WelcomeContent = page == null ? "Join committees, read organization announcements and access your membership information in one place." : page.pageContent;
-                ViewBag.Announcements = (from a in db.tbl_announcements
-                                         join st in db.tbl_announcement_status on a.announcementStatusID equals st.announcementStatusID
-                                         where st.statusName == "Published"
-                                         orderby a.publishedAt descending
-                                         select a).ToList();
+                ViewBag.Announcements = PublishedAnnouncements(db).Take(3).ToList();
             }
             return View();
+        }
+
+        private IQueryable<TblAnnouncementsModel> PublishedAnnouncements(OrgConnectContext db)
+        {
+            return from a in db.tbl_announcements
+                   join st in db.tbl_announcement_status on a.announcementStatusID equals st.announcementStatusID
+                   where st.statusName == "Published"
+                   orderby a.publishedAt descending, a.announcementID descending
+                   select a;
+        }
+
+        public ActionResult AnnouncementsPage()
+        {
+            using (var db = new OrgConnectContext())
+            {
+                return View(PublishedAnnouncements(db).ToList());
+            }
         }
 
         public ActionResult RegistrationPage()
@@ -167,7 +200,8 @@ namespace OrgConnect.Controllers
             using (var db = new OrgConnectContext())
             {
                 if (!ValidText(username, 20) || !ValidText(password, 32)) return Error("Invalid username or password.");
-                var user = db.tbl_users.FirstOrDefault(x => x.username == username && x.isActive == 1);
+                var user = db.tbl_users.Where(x => x.username == username && x.isActive == 1)
+                    .Select(x => new { x.userID, x.passwordHash }).FirstOrDefault();
                 bool verified = false;
                 if (user != null)
                 {
@@ -183,12 +217,12 @@ namespace OrgConnect.Controllers
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Logout()
+        public JsonResult Logout()
         {
+            if (!ValidToken()) return Error("Refresh the page and try again.");
             Session.Clear();
             Session.Abandon();
-            return RedirectToAction("LoginPage");
+            return Json(new { Redirect = Url.Action("LoginPage", "Main") });
         }
 
         public ActionResult Dashboard()
@@ -220,7 +254,7 @@ namespace OrgConnect.Controllers
             return View();
         }
 
-        public ActionResult Profile()
+        public new ActionResult Profile()
         {
             using (var db = new OrgConnectContext())
             {
@@ -422,65 +456,85 @@ namespace OrgConnect.Controllers
             db.SaveChanges();
         }
 
-        public JsonResult GetCMSData()
+        public JsonResult GetMembershipStatuses()
         {
             using (var db = new OrgConnectContext())
             {
                 if (!IsAdmin(db)) return Error("Administrator access required.", 403);
-                var settings = db.tbl_organization_settings.OrderBy(x => x.settingID).FirstOrDefault();
-                return Json(new
+                var statuses = db.tbl_membership_status
+                    .Select(x => new { x.membershipStatusID, x.statusName }).ToList();
+                return Json(statuses, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        public JsonResult GetCMSData()
+        {
+            try
+            {
+                using (var db = new OrgConnectContext())
                 {
-                    Pages = db.tbl_content_pages.Where(x => x.pageKey == "home" || x.pageKey == "about").ToList(),
-                    Announcements = (from a in db.tbl_announcements
-                                     join st in db.tbl_announcement_status on a.announcementStatusID equals st.announcementStatusID
-                                     join u in db.tbl_users on a.createdBy equals u.userID
-                                     orderby a.announcementID descending
-                                     select new
-                                     {
-                                         a.announcementID,
-                                         a.title,
-                                         a.message,
-                                         a.announcementStatusID,
-                                         st.statusName,
-                                         Author = u.username,
-                                         a.publishedAt
-                                     }).ToList(),
-                    AnnouncementStatuses = db.tbl_announcement_status.ToList(),
-                    MembershipStatuses = db.tbl_membership_status.ToList(),
-                    Committees = db.tbl_committees.ToList(),
-                    Positions = db.tbl_positions.ToList(),
-                    Assignments = (from a in db.tbl_committee_positions
-                                   join c in db.tbl_committees on a.committeeID equals c.committeeID
-                                   join p in db.tbl_positions on a.positionID equals p.positionID
-                                   select new
-                                   {
-                                       a.committeePositionID,
-                                       a.committeeID,
-                                       a.positionID,
-                                       a.hasAdminAccess,
-                                       a.isActive,
-                                       c.committeeName,
-                                       p.positionName
-                                   }).ToList(),
-                    Days = db.tbl_office_days.OrderBy(x => x.dayID).ToList(),
-                    Settings = settings == null ? null : new
+                    if (!IsAdmin(db)) return Error("Administrator access required.", 403);
+                    var settings = db.tbl_organization_settings.OrderBy(x => x.settingID).FirstOrDefault();
+                    return Json(new
                     {
-                        settings.settingID,
-                        settings.organizationName,
-                        settings.contactPerson,
-                        settings.contactEmail,
-                        settings.contactNumber,
-                        settings.officeAddress,
-                        settings.officeStartDay,
-                        settings.officeEndDay,
-                        StartTime = settings.officeStartTime.ToString(@"hh\:mm"),
-                        EndTime = settings.officeEndTime.ToString(@"hh\:mm")
-                    },
-                    Logs = (from l in db.tbl_activity_logs
-                            join u in db.tbl_users on l.userID equals u.userID
-                            orderby l.logID descending
-                            select new { l.logID, u.username, l.actionDescription, l.createdAt }).Take(100).ToList()
-                }, JsonRequestBehavior.AllowGet);
+                        Pages = db.tbl_content_pages.Where(x => x.pageKey == "home" || x.pageKey == "about")
+                            .Select(x => new { x.pageKey, x.pageTitle, x.pageContent }).ToList(),
+                        Announcements = (from a in db.tbl_announcements
+                                         join st in db.tbl_announcement_status on a.announcementStatusID equals st.announcementStatusID
+                                         join u in db.tbl_users on a.createdBy equals u.userID
+                                         orderby a.announcementID descending
+                                         select new
+                                         {
+                                             a.announcementID,
+                                             a.title,
+                                             a.message,
+                                             a.announcementStatusID,
+                                             st.statusName,
+                                             Author = u.username,
+                                             a.publishedAt
+                                         }).ToList(),
+                        AnnouncementStatuses = db.tbl_announcement_status.Select(x => new { x.announcementStatusID, x.statusName }).ToList(),
+                        MembershipStatuses = db.tbl_membership_status.Select(x => new { x.membershipStatusID, x.statusName }).ToList(),
+                        Committees = db.tbl_committees.Select(x => new { x.committeeID, x.committeeName, x.committeeDescription, x.isActive }).ToList(),
+                        Positions = db.tbl_positions.Select(x => new { x.positionID, x.positionName, x.positionDescription }).ToList(),
+                        Assignments = (from a in db.tbl_committee_positions
+                                       join c in db.tbl_committees on a.committeeID equals c.committeeID
+                                       join p in db.tbl_positions on a.positionID equals p.positionID
+                                       select new
+                                       {
+                                           a.committeePositionID,
+                                           a.committeeID,
+                                           a.positionID,
+                                           a.hasAdminAccess,
+                                           a.isActive,
+                                           c.committeeName,
+                                           p.positionName
+                                       }).ToList(),
+                        Days = db.tbl_office_days.OrderBy(x => x.dayID).ToList(),
+                        Settings = settings == null ? null : new
+                        {
+                            settings.settingID,
+                            settings.organizationName,
+                            settings.contactPerson,
+                            settings.contactEmail,
+                            settings.contactNumber,
+                            settings.officeAddress,
+                            settings.officeStartDay,
+                            settings.officeEndDay,
+                            StartTime = settings.officeStartTime.ToString(@"hh\:mm"),
+                            EndTime = settings.officeEndTime.ToString(@"hh\:mm")
+                        },
+                        Logs = (from l in db.tbl_activity_logs
+                                join u in db.tbl_users on l.userID equals u.userID
+                                orderby l.logID descending
+                                select new { l.logID, u.username, l.actionDescription, l.createdAt }).Take(100).ToList()
+                    }, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError(ex.ToString());
+                return Error("Unable to load CMS data. Check database records and date values.", 500);
             }
         }
 
@@ -668,131 +722,139 @@ namespace OrgConnect.Controllers
 
         public JsonResult GetDashboardData(int year = 0)
         {
-            using (var db = new OrgConnectContext())
+            try
             {
-                if (!IsAdmin(db)) return Error("Administrator access required.", 403);
-                if (year < 1900 || year > DateTime.Now.Year) year = DateTime.Now.Year;
+                using (var db = new OrgConnectContext())
+                {
+                    if (!IsAdmin(db)) return Error("Administrator access required.", 403);
+                    if (year < 1900 || year > DateTime.Now.Year) year = DateTime.Now.Year;
 
-                var members = db.tbl_members.ToList();
-                var memberRows = GetMemberData(db);
-                var committees = db.tbl_committees.ToList();
-                var positions = db.tbl_positions.ToList();
-                var statuses = db.tbl_membership_status.ToList();
-                var announcementStatuses = db.tbl_announcement_status.ToList();
-                var allAnnouncements = db.tbl_announcements.ToList();
-                var assignments = db.tbl_committee_positions.ToList();
-                var activeStatusIDs = statuses.Where(x => x.statusName == "Active").Select(x => x.membershipStatusID).ToList();
-                var publishedIDs = announcementStatuses.Where(x => x.statusName == "Published").Select(x => x.announcementStatusID).ToList();
-                var draftIDs = announcementStatuses.Where(x => x.statusName == "Draft").Select(x => x.announcementStatusID).ToList();
+                    var members = db.tbl_members.Select(x => new { x.committeePositionID, x.membershipStatusID, x.createdAt }).ToList();
+                    var memberRows = GetMemberData(db);
+                    var committees = db.tbl_committees.Select(x => new { x.committeeID, x.committeeName, x.isActive }).ToList();
+                    var positions = db.tbl_positions.Select(x => new { x.positionID, x.positionName }).ToList();
+                    var statuses = db.tbl_membership_status.Select(x => new { x.membershipStatusID, x.statusName }).ToList();
+                    var announcementStatuses = db.tbl_announcement_status.Select(x => new { x.announcementStatusID, x.statusName }).ToList();
+                    var allAnnouncements = db.tbl_announcements.Select(x => new { x.announcementStatusID }).ToList();
+                    var assignments = db.tbl_committee_positions.Select(x => new { x.committeePositionID, x.committeeID, x.positionID, x.hasAdminAccess, x.isActive }).ToList();
+                    var activeStatusIDs = statuses.Where(x => x.statusName == "Active").Select(x => x.membershipStatusID).ToList();
+                    var publishedIDs = announcementStatuses.Where(x => x.statusName == "Published").Select(x => x.announcementStatusID).ToList();
+                    var draftIDs = announcementStatuses.Where(x => x.statusName == "Draft").Select(x => x.announcementStatusID).ToList();
 
-                var committeeRows = (from c in committees
-                                     let assignmentIDs = assignments.Where(a => a.committeeID == c.committeeID).Select(a => a.committeePositionID).ToList()
-                                     select new
-                                     {
-                                         Name = c.committeeName,
-                                         Total = members.Count(m => assignmentIDs.Contains(m.committeePositionID)),
-                                         Active = members.Count(m => assignmentIDs.Contains(m.committeePositionID) && activeStatusIDs.Contains(m.membershipStatusID)),
-                                         Status = c.isActive == 1 ? "Active" : "Inactive"
-                                     }).ToList();
+                    var committeeRows = (from c in committees
+                                         let assignmentIDs = assignments.Where(a => a.committeeID == c.committeeID).Select(a => a.committeePositionID).ToList()
+                                         select new
+                                         {
+                                             Name = c.committeeName,
+                                             Total = members.Count(m => assignmentIDs.Contains(m.committeePositionID)),
+                                             Active = members.Count(m => assignmentIDs.Contains(m.committeePositionID) && activeStatusIDs.Contains(m.membershipStatusID)),
+                                             Status = c.isActive == 1 ? "Active" : "Inactive"
+                                         }).ToList();
 
-                var positionRows = (from a in assignments
-                                    join c in committees on a.committeeID equals c.committeeID
-                                    join p in positions on a.positionID equals p.positionID
-                                    select new
-                                    {
-                                        Position = p.positionName,
-                                        Committee = c.committeeName,
-                                        Total = members.Count(m => m.committeePositionID == a.committeePositionID),
-                                        Admin = a.hasAdminAccess == 1 ? "Yes" : "No",
-                                        Status = a.isActive == 1 ? "Active" : "Inactive"
-                                    }).ToList();
-
-                var announcementRows = (from a in db.tbl_announcements
-                                        join st in db.tbl_announcement_status on a.announcementStatusID equals st.announcementStatusID into statusGroup
-                                        from st in statusGroup.DefaultIfEmpty()
-                                        join u in db.tbl_users on a.createdBy equals u.userID into userGroup
-                                        from u in userGroup.DefaultIfEmpty()
-                                        orderby a.createdAt descending
+                    var positionRows = (from a in assignments
+                                        join c in committees on a.committeeID equals c.committeeID
+                                        join p in positions on a.positionID equals p.positionID
                                         select new
                                         {
-                                            a.title,
-                                            statusName = st == null ? "Unknown" : st.statusName,
-                                            Author = u == null ? "Unknown" : u.username,
-                                            a.publishedAt,
-                                            a.createdAt
+                                            Position = p.positionName,
+                                            Committee = c.committeeName,
+                                            Total = members.Count(m => m.committeePositionID == a.committeePositionID),
+                                            Admin = a.hasAdminAccess == 1 ? "Yes" : "No",
+                                            Status = a.isActive == 1 ? "Active" : "Inactive"
                                         }).ToList();
 
-                var committeeLabels = committeeRows.Select(x => x.Name).ToList();
-                var committeeTotals = committeeRows.Select(x => x.Total).ToList();
-                var committeeActive = committeeRows.Select(x => x.Active).ToList();
-                int activeMembers = members.Count(m => activeStatusIDs.Contains(m.membershipStatusID));
-                if (committeeTotals.Sum() < members.Count)
-                {
-                    committeeLabels.Add("Unknown committee");
-                    committeeTotals.Add(members.Count - committeeTotals.Sum());
-                    committeeActive.Add(activeMembers - committeeActive.Sum());
-                }
+                    var announcementRows = (from a in db.tbl_announcements
+                                            join st in db.tbl_announcement_status on a.announcementStatusID equals st.announcementStatusID into statusGroup
+                                            from st in statusGroup.DefaultIfEmpty()
+                                            join u in db.tbl_users on a.createdBy equals u.userID into userGroup
+                                            from u in userGroup.DefaultIfEmpty()
+                                            orderby a.createdAt descending
+                                            select new
+                                            {
+                                                a.title,
+                                                statusName = st == null ? "Unknown" : st.statusName,
+                                                Author = u == null ? "Unknown" : u.username,
+                                                a.publishedAt,
+                                                a.createdAt
+                                            }).ToList();
 
-                var membershipLabels = statuses.Select(x => x.statusName).ToList();
-                var membershipTotals = statuses.Select(st => members.Count(m => m.membershipStatusID == st.membershipStatusID)).ToList();
-                if (membershipTotals.Sum() < members.Count)
-                {
-                    membershipLabels.Add("Unknown status");
-                    membershipTotals.Add(members.Count - membershipTotals.Sum());
-                }
-
-                var positionLabels = positions.Select(x => x.positionName).ToList();
-                var positionTotals = positions.Select(p => members.Count(m => assignments.Any(a =>
-                    a.committeePositionID == m.committeePositionID && a.positionID == p.positionID))).ToList();
-                if (positionTotals.Sum() < members.Count)
-                {
-                    positionLabels.Add("Unknown position");
-                    positionTotals.Add(members.Count - positionTotals.Sum());
-                }
-
-                var announcementLabels = announcementStatuses.Select(x => x.statusName).ToList();
-                var announcementTotals = announcementStatuses.Select(st => allAnnouncements.Count(a =>
-                    a.announcementStatusID == st.announcementStatusID)).ToList();
-                if (announcementTotals.Sum() < allAnnouncements.Count)
-                {
-                    announcementLabels.Add("Unknown status");
-                    announcementTotals.Add(allAnnouncements.Count - announcementTotals.Sum());
-                }
-
-                return Json(new
-                {
-                    Cards = new
+                    var committeeLabels = committeeRows.Select(x => x.Name).ToList();
+                    var committeeTotals = committeeRows.Select(x => x.Total).ToList();
+                    var committeeActive = committeeRows.Select(x => x.Active).ToList();
+                    int activeMembers = members.Count(m => activeStatusIDs.Contains(m.membershipStatusID));
+                    if (committeeTotals.Sum() < members.Count)
                     {
-                        TotalMembers = members.Count,
-                        ActiveMembers = activeMembers,
-                        TotalCommittees = committees.Count,
-                        TotalPositions = positions.Count,
-                        Published = allAnnouncements.Count(a => publishedIDs.Contains(a.announcementStatusID)),
-                        Draft = allAnnouncements.Count(a => draftIDs.Contains(a.announcementStatusID))
-                    },
-                    RecentMembers = memberRows.OrderByDescending(m => m.CreatedAt).Select(m => new
-                    { m.MemberID, m.FName, m.LName, m.Username, m.Committee, m.Position, m.Status, m.CreatedAt }).ToList(),
-                    Committees = committeeRows,
-                    Positions = positionRows,
-                    Announcements = announcementRows,
-                    CommitteeLabels = committeeLabels,
-                    CommitteeTotals = committeeTotals,
-                    CommitteeActive = committeeActive,
-                    MonthLabels = Enumerable.Range(1, 12).Select(m => CultureInfo.InvariantCulture.DateTimeFormat.GetAbbreviatedMonthName(m)),
-                    MonthTotals = Enumerable.Range(1, 12).Select(m => members.Count(x => ((DateTime?)x.createdAt).HasValue && ((DateTime?)x.createdAt).Value.Year == year && ((DateTime?)x.createdAt).Value.Month == m)),
-                    MembershipLabels = membershipLabels,
-                    MembershipTotals = membershipTotals,
-                    PositionLabels = positionLabels,
-                    PositionTotals = positionTotals,
-                    AnnouncementLabels = announcementLabels,
-                    AnnouncementTotals = announcementTotals,
-                    Years = members.Select(m => (DateTime?)m.createdAt)
-                        .Where(d => d.HasValue).Select(d => d.Value.Year)
-                        .Where(y => y >= 1900 && y <= DateTime.Now.Year)
-                        .Concat(new[] { DateTime.Now.Year }).Distinct().OrderByDescending(y => y).ToList(),
-                    MissingMemberLinks = Math.Max(0, members.Count - memberRows.Count),
-                    Year = year
-                }, JsonRequestBehavior.AllowGet);
+                        committeeLabels.Add("Unknown committee");
+                        committeeTotals.Add(members.Count - committeeTotals.Sum());
+                        committeeActive.Add(activeMembers - committeeActive.Sum());
+                    }
+
+                    var membershipLabels = statuses.Select(x => x.statusName).ToList();
+                    var membershipTotals = statuses.Select(st => members.Count(m => m.membershipStatusID == st.membershipStatusID)).ToList();
+                    if (membershipTotals.Sum() < members.Count)
+                    {
+                        membershipLabels.Add("Unknown status");
+                        membershipTotals.Add(members.Count - membershipTotals.Sum());
+                    }
+
+                    var positionLabels = positions.Select(x => x.positionName).ToList();
+                    var positionTotals = positions.Select(p => members.Count(m => assignments.Any(a =>
+                        a.committeePositionID == m.committeePositionID && a.positionID == p.positionID))).ToList();
+                    if (positionTotals.Sum() < members.Count)
+                    {
+                        positionLabels.Add("Unknown position");
+                        positionTotals.Add(members.Count - positionTotals.Sum());
+                    }
+
+                    var announcementLabels = announcementStatuses.Select(x => x.statusName).ToList();
+                    var announcementTotals = announcementStatuses.Select(st => allAnnouncements.Count(a =>
+                        a.announcementStatusID == st.announcementStatusID)).ToList();
+                    if (announcementTotals.Sum() < allAnnouncements.Count)
+                    {
+                        announcementLabels.Add("Unknown status");
+                        announcementTotals.Add(allAnnouncements.Count - announcementTotals.Sum());
+                    }
+
+                    return Json(new
+                    {
+                        Cards = new
+                        {
+                            TotalMembers = members.Count,
+                            ActiveMembers = activeMembers,
+                            TotalCommittees = committees.Count,
+                            TotalPositions = positions.Count,
+                            Published = allAnnouncements.Count(a => publishedIDs.Contains(a.announcementStatusID)),
+                            Draft = allAnnouncements.Count(a => draftIDs.Contains(a.announcementStatusID))
+                        },
+                        RecentMembers = memberRows.OrderByDescending(m => m.CreatedAt).Select(m => new
+                        { m.MemberID, m.FName, m.LName, m.Username, m.Committee, m.Position, m.Status, m.CreatedAt }).ToList(),
+                        Committees = committeeRows,
+                        Positions = positionRows,
+                        Announcements = announcementRows,
+                        CommitteeLabels = committeeLabels,
+                        CommitteeTotals = committeeTotals,
+                        CommitteeActive = committeeActive,
+                        MonthLabels = Enumerable.Range(1, 12).Select(m => CultureInfo.InvariantCulture.DateTimeFormat.GetAbbreviatedMonthName(m)),
+                        MonthTotals = Enumerable.Range(1, 12).Select(m => members.Count(x => ((DateTime?)x.createdAt).HasValue && ((DateTime?)x.createdAt).Value.Year == year && ((DateTime?)x.createdAt).Value.Month == m)),
+                        MembershipLabels = membershipLabels,
+                        MembershipTotals = membershipTotals,
+                        PositionLabels = positionLabels,
+                        PositionTotals = positionTotals,
+                        AnnouncementLabels = announcementLabels,
+                        AnnouncementTotals = announcementTotals,
+                        Years = members.Select(m => (DateTime?)m.createdAt)
+                            .Where(d => d.HasValue).Select(d => d.Value.Year)
+                            .Where(y => y >= 1900 && y <= DateTime.Now.Year)
+                            .Concat(new[] { DateTime.Now.Year }).Distinct().OrderByDescending(y => y).ToList(),
+                        MissingMemberLinks = Math.Max(0, members.Count - memberRows.Count),
+                        Year = year
+                    }, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError(ex.ToString());
+                return Error("Unable to load dashboard data. Check database records and date values.", 500);
             }
         }
     }

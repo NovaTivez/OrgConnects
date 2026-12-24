@@ -3,6 +3,7 @@
     ViewBag.Title = adminMode ? "Member Management" : "Member Registration";
     Layout = "~/Views/Shared/_MainLayout.cshtml";
 }
+<div hidden data-org-page="@(adminMode ? "Members" : "RegistrationPage")">@Html.AntiForgeryToken()</div>
 
 <div class="registration-page" ng-init="initMemberPageFunc(@(adminMode ? "true" : "false"))">
     <div class="registration-title">
@@ -23,7 +24,7 @@
                     <h2 class="directory-title">Registered Members</h2>
                     <p class="directory-description">Manage your registered members and organization details.</p>
                 </div>
-                <a class="site-button" href="#registrationEditor" ng-click="clearRegistrationFunc(registrationForm)"><i class="material-icons">person_add</i>Add Member</a>
+                <button type="button" class="site-button" ng-click="openMemberEditorFunc(registrationForm)" ng-disabled="optionsLoading || isSaving"><i class="material-icons">person_add</i>Add Member</button>
             </div>
 
             <div class="row admin-filters">
@@ -35,23 +36,23 @@
                 <table class="directory-table org-datatable has-actions" id="memberTable">
                     <thead>
                         <tr>
-                            <th>Member ID</th>
-                            <th>Full Name</th>
-                            <th>Username</th>
-                            <th>Email</th>
-                            <th>Contact Number</th>
-                            <th>Group / Committee</th>
-                            <th>Role</th>
-                            <th>Status</th>
-                            <th>Account</th>
-                            <th>Actions</th>
+                            <th scope="col">Member ID</th>
+                            <th scope="col">Full Name</th>
+                            <th scope="col">Username</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Contact Number</th>
+                            <th scope="col">Group / Committee</th>
+                            <th scope="col">Role</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Account</th>
+                            <th scope="col">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr ng-repeat="user in userarray track by user.DatabaseID">
                             <td>{{user.MemberID}}</td>
-                            <td>{{user.FName}} {{user.LName}}</td>
-                            <td>@@{{user.Username}}</td>
+                            <td class="table-name">{{user.FName}} {{user.LName}}</td>
+                            <td>{{user.Username}}</td>
                             <td>{{user.Email}}</td>
                             <td>{{user.ContactNumber}}</td>
                             <td><span class="directory-badge">{{user.Committee}}</span></td>
@@ -80,10 +81,14 @@
         </div>
     }
 
-    <div class="registration-card" id="registrationEditor">
+    <div class="registration-card" id="registrationEditor" ng-show="!adminMode || memberEditorOpen">
+        @if (adminMode)
+        {
+            <div class="editor-title"><h2>{{isEditing ? "Edit member" : "Add member"}}</h2><button type="button" class="editor-close" aria-label="Close member editor" ng-click="closeMemberEditorFunc(registrationForm)" ng-disabled="isSaving"><i class="material-icons">close</i></button></div>
+        }
 
         <form name="registrationForm" class="registration-form-surface" ng-submit="registrationFunc(registrationForm)" novalidate>
-            <p class="blue-text text-darken-2" role="status" ng-show="isEditing">Editing a registered member. Select Save Changes to finish.</p>
+
             <p class="blue-text" ng-show="optionsLoading">Loading committees and positions...</p>
 
             <!-- member details -->
@@ -157,12 +162,12 @@
                 <div class="input-field col s12 m6 registration-input">
                     <i class="material-icons prefix">phone</i>
                     <input id="contact_number"
-                           name="contactNumber" type="tel" inputmode="numeric" maxlength="11"
+                           name="contactNumber" type="tel" inputmode="numeric" placeholder="09XXXXXXXXX" maxlength="11"
                            ng-model="contactNumber"
                            ng-model-options="{ allowInvalid: true }"
                            ng-change="numbersOnlyFunc()"
                            ng-pattern="/^09\d{9}$/" ng-maxlength="11" required />
-                    <label for="contact_number">Contact Number (09XXXXXXXXX) <span class="required-mark" aria-hidden="true">*</span></label>
+                    <label for="contact_number">Contact Number <span class="required-mark" aria-hidden="true">*</span></label>
                     <small class="char-count">{{(contactNumber || "").length}} / 11</small>
 
                     <div class="validation-message"
@@ -248,6 +253,7 @@
                            ng-pattern="passwordPattern"
                            autocomplete="new-password" ng-required="!isEditing || !!password || !!confirmPassword" />
                     <label for="password">Password <span class="required-mark" aria-hidden="true">*</span></label>
+                    <button type="button" class="password-toggle" ng-click="showPassword=!showPassword" ng-attr-aria-label="{{showPassword ? 'Hide password' : 'Show password'}}"><i class="material-icons" aria-hidden="true">{{showPassword ? "visibility_off" : "visibility"}}</i></button>
                     <small class="char-count">{{(password || "").length}} / 32</small>
 
                     <div class="validation-message"
@@ -267,12 +273,13 @@
                 <div class="input-field col s12 m6 registration-input password-input">
                     <i class="material-icons prefix">lock_outline</i>
                     <input id="confirm_password"
-                           name="confirmPassword" type="password" ng-attr-type="{{showPassword ? 'text' : 'password'}}" maxlength="32"
+                           name="confirmPassword" type="password" ng-attr-type="{{showConfirmPassword ? 'text' : 'password'}}" maxlength="32"
                            ng-model="confirmPassword"
                            ng-model-options="{ allowInvalid: true }"
                            ng-change="validatePasswordMatch(registrationForm)"
                            autocomplete="new-password" ng-required="!isEditing || !!password || !!confirmPassword" />
                     <label for="confirm_password">Confirm Password <span class="required-mark" aria-hidden="true">*</span></label>
+                    <button type="button" class="password-toggle" ng-click="showConfirmPassword=!showConfirmPassword" ng-attr-aria-label="{{showConfirmPassword ? 'Hide password' : 'Show password'}}"><i class="material-icons" aria-hidden="true">{{showConfirmPassword ? "visibility_off" : "visibility"}}</i></button>
                     <small class="char-count">{{(confirmPassword || "").length}} / 32</small>
                     <small class="valid-message" ng-show="confirmPassword && password === confirmPassword && registrationForm.password.$valid">Passwords match.</small>
 
@@ -288,7 +295,6 @@
                     </div>
                 </div>
                 <div class="col s12 password-checks">
-                    <label><input type="checkbox" ng-model="showPassword" /><span>Show passwords</span></label>
                     <p ng-if="isEditing">Leave passwords blank to keep the existing password.</p>
                     <ul>
                         <li ng-class="{met: passwordRules('length')}">8–32 characters</li>
@@ -360,12 +366,12 @@
 
             @if (adminMode)
             {
-                <div class="row">
-                    <div class="col s12 m6">
+                <div class="admin-fields">
+                    <div>
                         <label>Membership status</label>
                         <select class="browser-default" ng-model="membershipStatusID" ng-options="s.membershipStatusID as s.statusName for s in memberStatuses"><option value="">Default active (new member)</option></select>
                     </div>
-                    <div class="col s12 m6">
+                    <div>
                         <label>Account access</label>
                         <select class="browser-default" ng-model="accountActive" ng-options="opt.id as opt.name for opt in [{id:1,name:'Enabled'},{id:0,name:'Disabled'}]"></select>
                     </div>
@@ -373,14 +379,14 @@
             }
             <div class="form-button-row">
                 <div>
-                    <button type="submit" ng-disabled="isSaving || isDeleting || optionsLoading" class="btn-large waves-effect waves-light form-button primary-form-button">
+                    <button type="submit" ng-disabled="isSaving || isDeleting || optionsLoading" class="form-button primary-form-button">
                         <i class="material-icons">{{isEditing ? "save" : "person_add"}}</i>
                         <span>{{isEditing ? "Save Changes" : "Register Member"}}</span>
                     </button>
                 </div>
 
                 <div>
-                    <button type="button" class="btn-large waves-effect registration-clear-button form-button" ng-disabled="isSaving || isDeleting" ng-click="clearRegistrationFunc(registrationForm)">
+                    <button type="button" class="registration-clear-button form-button" ng-disabled="isSaving || isDeleting" ng-click="adminMode ? closeMemberEditorFunc(registrationForm) : clearRegistrationFunc(registrationForm)">
                         <i class="material-icons">restart_alt</i>
                         <span>{{isEditing ? "Cancel Edit" : "Clear Fields"}}</span>
                     </button>

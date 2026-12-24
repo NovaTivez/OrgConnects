@@ -1,4 +1,4 @@
-﻿app.controller("OrgConnectController", function ($scope, OrgConnectService, $timeout) {
+app.controller("OrgConnectController", function ($scope, OrgConnectService, $timeout) {
 
     $scope.userarray = [];
     $scope.adminMode = false;
@@ -7,6 +7,98 @@
     $scope.isEditing = false;
     $scope.editingIndex = -1;
 
+
+    // Navigation
+    var pageNames = {
+        Index: "Home", AboutPage: "About", AnnouncementsPage: "Announcements", ContactPage: "Contact",
+        LoginPage: "Login", RegistrationPage: "Member Registration",
+        Dashboard: "Admin Dashboard", Members: "Member Management",
+        CMS: "Website Content", Profile: "My Profile"
+    };
+    var cmsNames = {
+        pages: "Website Content", committees: "Committees & Positions",
+        announcements: "Announcements", settings: "Organization Settings",
+        logs: "Activity Logs"
+    };
+
+    $scope.currentPage = "LoginPage";
+    $scope.currentTab = "pages";
+    $scope.currentYear = new Date().getFullYear();
+    $scope.layoutData = {};
+    $scope.layoutReady = false;
+
+    $scope.navigateFunc = function (page, tab) {
+        if (!Object.prototype.hasOwnProperty.call(pageNames, page)) return;
+        var url = "/Main/" + page;
+        if (page === "CMS" && Object.prototype.hasOwnProperty.call(cmsNames, tab)) {
+            url += "?tab=" + tab;
+        }
+        window.location.href = url;
+    };
+
+    $scope.isCurrentPageFunc = function (page, tab) {
+        return $scope.currentPage === page && (!tab || $scope.currentTab === tab);
+    };
+
+    $scope.isAdminLayoutFunc = function () {
+        return ["Dashboard", "Members", "CMS"].indexOf($scope.currentPage) !== -1 ||
+            ($scope.currentPage === "Profile" && $scope.layoutData.IsAdmin === true);
+    };
+
+    $scope.loadLayoutFunc = function () {
+        var pageMarker = document.querySelector("[data-org-page]");
+        var pageName = pageMarker ? pageMarker.getAttribute("data-org-page") : "";
+        if (Object.prototype.hasOwnProperty.call(pageNames, pageName)) {
+            $scope.currentPage = pageName;
+        } else {
+            var path = (window.location.pathname || "").split("/").filter(Boolean);
+            var action = path.length > 1 ? path[path.length - 1].toLowerCase() : "loginpage";
+            $scope.currentPage = "LoginPage";
+            angular.forEach(Object.keys(pageNames), function (page) {
+                if (page.toLowerCase() === action) $scope.currentPage = page;
+            });
+        }
+        var tab = new URLSearchParams(window.location.search || "").get("tab");
+        $scope.currentTab = Object.prototype.hasOwnProperty.call(cmsNames, tab) ? tab : "pages";
+        $scope.pageTitle = $scope.currentPage === "CMS" ? cmsNames[$scope.currentTab] : pageNames[$scope.currentPage];
+        document.title = $scope.pageTitle + " - OrgConnect";
+
+        $scope.layoutError = "";
+        var getData = OrgConnectService.GetLayoutDataFunc();
+        getData.then(function (returnedData) {
+            var data = returnedData.data;
+            if (!data || typeof data.IsLoggedIn !== "boolean" || typeof data.IsAdmin !== "boolean") {
+                $scope.layoutError = "Could not load navigation details.";
+                return;
+            }
+            $scope.layoutData = data;
+            $scope.layoutReady = true;
+        }, function () {
+            $scope.layoutError = "Could not load navigation details.";
+        });
+    };
+
+    $scope.scrollToSectionFunc = function (id) {
+        var section = document.getElementById(id);
+        if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    $scope.logoutFunc = function () {
+        if ($scope.logoutSaving) return;
+        $scope.logoutSaving = true;
+        var logout = OrgConnectService.LogoutFunc();
+        logout.then(function (returnedData) {
+            if (returnedData.data && returnedData.data.Redirect) {
+                window.location.href = returnedData.data.Redirect;
+            } else {
+                $scope.logoutSaving = false;
+                $scope.SweetAlertError("Could not sign out.");
+            }
+        }, function (error) {
+            $scope.logoutSaving = false;
+            $scope.SweetAlertError(error.data && error.data.Message || "Could not sign out.");
+        });
+    };
 
     function destroyTables() {
         if (typeof DataTable === "undefined") return;
@@ -26,7 +118,17 @@
                 }
                 var options = {
                     pageLength: 10, lengthMenu: [10, 25, 50, 100], order: [],
-                    language: { emptyTable: "No records available.", zeroRecords: "No matching records found." }
+                    layout: {
+                        topStart: "search", topEnd: "pageLength",
+                        bottomStart: "info", bottomEnd: "paging"
+                    },
+                    language: {
+                        search: "Search:",
+                        searchPlaceholder: "Search records",
+                        lengthMenu: "_MENU_ per page",
+                        emptyTable: "No records available.",
+                        zeroRecords: "No matching records found."
+                    }
                 };
                 if (table.classList.contains("has-actions")) options.columnDefs = [{ targets: -1, orderable: false, searchable: false }];
                 new DataTable(table, options);
@@ -372,12 +474,31 @@
             $scope.statusFilter = "";
             initTables();
             $scope.clearRegistrationFunc(registrationForm);
+            $scope.memberEditorOpen = false;
             $scope.SweetAlertSuccess(isUpdating ? "Member updated." : "Member registered.");
         }, function (error) {
             $scope.isSaving = false;
             $scope.SweetAlertError(error.data && error.data.Message || "Could not save the member.");
         });
     };
+
+    // Open the member editor only when adding or editing a record.
+    $scope.memberEditorOpen = false;
+    $scope.openMemberEditorFunc = function (form) {
+        $scope.clearRegistrationFunc(form);
+        $scope.memberEditorOpen = true;
+        scrollToEditor("registrationEditor");
+    };
+    $scope.closeMemberEditorFunc = function (form) {
+        $scope.clearRegistrationFunc(form);
+        $scope.memberEditorOpen = false;
+    };
+    function scrollToEditor(id) {
+        $timeout(function () {
+            var editor = document.getElementById(id);
+            if (editor) editor.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+    }
 
     // Edit member
     $scope.editFunc = function (userindex, registrationForm) {
@@ -386,8 +507,8 @@
         }
         var user = $scope.userarray[userindex];
         $scope.isEditing = true;
-        var registrationCard = document.getElementById("registrationEditor");
-        if (registrationCard) registrationCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        $scope.memberEditorOpen = true;
+        scrollToEditor("registrationEditor");
         $scope.editingIndex = userindex;
         $scope.registrationSubmitted = false;
 
@@ -402,6 +523,8 @@
         $scope.contactNumber = user.ContactNumber;
         $scope.password = "";
         $scope.confirmPassword = "";
+        $scope.showPassword = false;
+        $scope.showConfirmPassword = false;
         $scope.committee = user.Committee;
         $scope.committeeChangedFunc();
         $scope.position = $scope.positionList.indexOf(user.Position) >= 0 ? user.Position : "";
@@ -463,6 +586,8 @@
         $scope.contactNumber = "";
         $scope.password = "";
         $scope.confirmPassword = "";
+        $scope.showPassword = false;
+        $scope.showConfirmPassword = false;
         $scope.committee = "";
         $scope.position = "";
         $scope.positionList = [];
@@ -495,7 +620,12 @@
         if ($scope.loginSaving) return;
         $scope.loginSaving = true;
         OrgConnectService.LoginFunc($scope.loginUsername, $scope.loginPassword).then(function (returnedData) {
-            window.location.href = returnedData.data.Redirect;
+            if (returnedData.data && returnedData.data.Redirect) {
+                window.location.href = returnedData.data.Redirect;
+            } else {
+                $scope.loginSaving = false;
+                $scope.SweetAlertError("Login did not return a destination. Refresh and try again.");
+            }
         }, function (error) {
             $scope.loginSaving = false;
             $scope.SweetAlertError(error.data && error.data.Message || "Login failed.");
@@ -505,6 +635,7 @@
     $scope.clearLoginFunc = function (loginForm) {
         $scope.loginUsername = "";
         $scope.loginPassword = "";
+        $scope.showLoginPassword = false;
         $scope.loginSubmitted = false;
 
         if (loginForm) {
@@ -514,7 +645,7 @@
     };
 
     $scope.registrationRedirectFunc = function () {
-        window.location.href = "/Main/RegistrationPage";
+        $scope.navigateFunc("RegistrationPage");
     };
 
     $scope.SweetAlertError = function (message) {
@@ -551,9 +682,9 @@
         $scope.loadRegistrationDataFunc();
         if (adminMode) {
             $scope.loadMembersFunc();
-            OrgConnectService.GetCMSDataFunc().then(function (returnedData) {
-                $scope.memberStatuses = returnedData.data.MembershipStatuses;
-            });
+            OrgConnectService.GetMembershipStatusesFunc().then(function (returnedData) {
+                $scope.memberStatuses = returnedData.data;
+            }, $scope.requestErrorFunc);
         }
     };
 
@@ -561,6 +692,7 @@
     $scope.committeeTab = "committees";
     $scope.changeCommitteeTabFunc = function (tab) {
         $scope.committeeTab = tab;
+        $scope.closeCMSEditorFunc();
         initTables();
     };
     $scope.pageKey = "home";
@@ -570,7 +702,15 @@
     };
     $scope.loadCMSFunc = function (tab) {
         if (tab) $scope.cmsTab = tab;
+        $scope.cmsLoading = true;
+        $scope.cmsError = "";
         OrgConnectService.GetCMSDataFunc().then(function (returnedData) {
+            $scope.cmsLoading = false;
+            if (!returnedData.data || !angular.isArray(returnedData.data.Pages)) {
+                $scope.cmsError = "The server did not return CMS data. Sign in again or retry.";
+                return;
+            }
+            $scope.cmsEditor = "";
             destroyTables();
             $scope.cms = returnedData.data;
             initTables();
@@ -580,7 +720,10 @@
             $scope.committeeFormData = { isActive: 1 };
             $scope.positionFormData = {};
             $scope.assignmentFormData = { isActive: 1, hasAdminAccess: 0 };
-        }, $scope.requestErrorFunc);
+        }, function (error) {
+            $scope.cmsLoading = false;
+            $scope.cmsError = error.data && error.data.Message || (error.status === -1 ? "CMS request timed out. Check the Visual Studio output and retry." : "Unable to load CMS data. Please retry.");
+        });
     };
     $scope.requestErrorFunc = function (error) {
         $scope.cmsSaving = false;
@@ -590,12 +733,48 @@
         var selected = ($scope.cms.Pages || []).find(function (page) { return page.pageKey === $scope.pageKey; });
         $scope.pageFormData = angular.copy(selected || { pageKey: $scope.pageKey });
     };
+    $scope.resetWebsitePageFunc = function (form) {
+        $scope.selectPageFunc();
+        if (form) {
+            form.$setPristine();
+            form.$setUntouched();
+        }
+    };
+    $scope.changeWebsitePageFunc = function (key, form) {
+        if ((key !== "home" && key !== "about") || key === $scope.pageKey ||
+            $scope.cmsSaving || $scope.cmsLoading || !$scope.cms) return;
+
+        var saved = ($scope.cms.Pages || []).find(function (page) {
+            return page.pageKey === $scope.pageKey;
+        }) || {};
+        var current = $scope.pageFormData || {};
+        var changed = (current.pageTitle || "") !== (saved.pageTitle || "") ||
+            (current.pageContent || "") !== (saved.pageContent || "");
+        if (changed && !window.confirm("Discard unsaved changes to this page?")) return;
+
+        $scope.pageKey = key;
+        $scope.resetWebsitePageFunc(form);
+    };
     $scope.newAnnouncementFunc = function () {
         var draft = $scope.cms.AnnouncementStatuses.find(function (item) { return item.statusName === "Draft"; });
         $scope.announcementFormData = { announcementStatusID: draft ? draft.announcementStatusID : 0 };
     };
+    $scope.cmsEditor = "";
+    $scope.closeCMSEditorFunc = function () {
+        $scope.cmsEditor = "";
+    };
+    $scope.openCMSEditorFunc = function (name) {
+        if (name === "announcementFormData") $scope.newAnnouncementFunc();
+        if (name === "committeeFormData") $scope.committeeFormData = { isActive: 1 };
+        if (name === "positionFormData") $scope.positionFormData = {};
+        if (name === "assignmentFormData") $scope.assignmentFormData = { isActive: 1, hasAdminAccess: 0 };
+        $scope.cmsEditor = name;
+        scrollToEditor(name + "Editor");
+    };
     $scope.editCMSFunc = function (name, item) {
         $scope[name] = angular.copy(item);
+        $scope.cmsEditor = name;
+        scrollToEditor(name + "Editor");
     };
     $scope.saveCMSFunc = function (name, data) {
         if ($scope.cmsSaving) return;
@@ -603,6 +782,7 @@
         OrgConnectService["Save" + name + "Func"](data).then(function () {
             $scope.cmsSaving = false;
             $scope.SweetAlertSuccess("Changes saved.");
+            $scope.closeCMSEditorFunc();
             $scope.loadCMSFunc();
         }, $scope.requestErrorFunc);
     };
@@ -635,23 +815,37 @@
     $scope.analyticsTab = "membership";
     $scope.recordTab = "members";
     var charts = [];
-    function drawChart(id, type, labels, values, horizontal, color) {
+    function drawChart(id, type, labels, values, horizontal, activeValues) {
         var element = document.getElementById(id);
-        if (!element || typeof Chart === "undefined") return;
+        if (!element || typeof Chart === "undefined" || !labels || !values || !$(element).is(":visible")) return;
         var palette = ["#0a4caf", "#27866a", "#e9ad36", "#8395af", "#a6c8ff", "#584eb3"];
+        var datasets = [{
+            label: activeValues ? "Total members" : "Records",
+            data: values,
+            backgroundColor: type === "bar" ? "#3268b3" : palette,
+            borderRadius: type === "bar" ? 4 : 0,
+            maxBarThickness: 16
+        }];
+        if (activeValues) {
+            datasets.push({
+                label: "Active members", data: activeValues,
+                backgroundColor: "#26866a", borderRadius: 4, maxBarThickness: 16
+            });
+        }
         var chart = new Chart(element, {
             type: type,
-            data: {
-                labels: labels, datasets: [{
-                    label: "Members / records", data: values,
-                    backgroundColor: type === "bar" ? (color || "#0a4caf") : palette
-                }]
-            },
+            data: { labels: labels, datasets: datasets },
             options: {
                 responsive: true, maintainAspectRatio: false, indexAxis: horizontal ? "y" : "x",
-                plugins: { legend: { display: type !== "bar", position: "bottom" } },
-                scales: type === "bar" ? (horizontal ? { x: { beginAtZero: true, ticks: { precision: 0 } } } :
-                    { y: { beginAtZero: true, ticks: { precision: 0 } } }) : {}
+                cutout: type === "doughnut" ? "65%" : undefined,
+                plugins: { legend: { display: type !== "bar" || !!activeValues, position: "bottom", labels: { boxWidth: 10, usePointStyle: true, font: { size: 11 } } } },
+                scales: type === "bar" ? (horizontal ? {
+                    x: { beginAtZero: true, ticks: { precision: 0, font: { size: 11 } }, grid: { color: "#e9edf4" } },
+                    y: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 11 } } }
+                } : {
+                    y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#e9edf4" } },
+                    x: { grid: { display: false } }
+                }) : {}
             }
         });
         charts.push(chart);
@@ -663,17 +857,22 @@
             charts = [];
             var d = $scope.dashboard;
             if ($scope.analyticsTab === "membership") {
-                drawChart("committeeChart", "bar", d.CommitteeLabels, d.CommitteeTotals, true);
-                drawChart("activeChart", "bar", d.CommitteeLabels, d.CommitteeActive, true, "#27866a");
-                drawChart("monthChart", "bar", d.MonthLabels, d.MonthTotals);
+                drawChart("committeeChart", "bar", d.CommitteeLabels, d.CommitteeTotals, true, d.CommitteeActive);
                 drawChart("statusChart", "doughnut", d.MembershipLabels, d.MembershipTotals);
+            } else if ($scope.analyticsTab === "registrations") {
+                drawChart("monthChart", "bar", d.MonthLabels, d.MonthTotals);
             } else {
                 drawChart("positionChart", "bar", d.PositionLabels, d.PositionTotals, true);
-                drawChart("announcementChart", "pie", d.AnnouncementLabels, d.AnnouncementTotals);
+                drawChart("announcementChart", "doughnut", d.AnnouncementLabels, d.AnnouncementTotals);
             }
         });
     }
+    $scope.committeeChartHeightFunc = function () {
+        var count = $scope.dashboard && $scope.dashboard.CommitteeLabels ? $scope.dashboard.CommitteeLabels.length : 0;
+        return Math.max(300, count * 36 + 55) + "px";
+    };
     $scope.changeAnalyticsFunc = function (tab) {
+        if (["membership", "registrations", "organization"].indexOf(tab) === -1) return;
         $scope.analyticsTab = tab;
         renderAnalytics();
     };
@@ -688,6 +887,11 @@
         $scope.dashboardError = "";
         OrgConnectService.GetDashboardDataFunc($scope.dashboardYear).then(function (returnedData) {
             if (request !== dashboardRequest) return;
+            $scope.dashboardLoading = false;
+            if (!returnedData.data || !returnedData.data.Cards) {
+                $scope.dashboardError = "The server did not return dashboard data. Sign in again or retry.";
+                return;
+            }
             destroyTables();
             $scope.dashboard = returnedData.data;
             $scope.dashboardYear = returnedData.data.Year;
@@ -697,7 +901,7 @@
         }, function (error) {
             if (request !== dashboardRequest) return;
             $scope.dashboardLoading = false;
-            $scope.dashboardError = error.data && error.data.Message || "Unable to load dashboard data.";
+            $scope.dashboardError = error.data && error.data.Message || (error.status === -1 ? "Dashboard request timed out. Check the Visual Studio output and retry." : "Unable to load dashboard data.");
         });
     };
 });

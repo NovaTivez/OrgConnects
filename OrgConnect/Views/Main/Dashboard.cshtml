@@ -2,29 +2,51 @@
     ViewBag.Title = "Admin Dashboard";
     Layout = "~/Views/Shared/_MainLayout.cshtml";
 }
+<div hidden data-org-page="Dashboard">@Html.AntiForgeryToken()</div>
 <div class="admin-page dashboard-page" ng-init="loadDashboardFunc()">
     <p class="dashboard-loading" ng-if="!dashboard && dashboardLoading">Loading dashboard...</p>
-    <p class="red-text" ng-if="dashboardError">{{dashboardError}} <button class="btn-flat" ng-click="loadDashboardFunc()">Retry</button></p>
+    <p role="alert" class="notice-panel" ng-if="dashboardError">{{dashboardError}} <button class="btn-flat" ng-click="loadDashboardFunc()">Retry</button></p>
+    <div class="dashboard-overview"><div><h1>Organization overview</h1><p>Monitor membership and organization activity.</p></div><button type="button" class="site-button" ng-click="navigateFunc('Members')"><i class="material-icons">groups</i> Manage members</button></div>
     <div class="summary-grid">
-        <div class="admin-card"><i class="material-icons metric-icon">groups</i><span>Total Members</span><strong>{{dashboard ? dashboard.Cards.TotalMembers : '—'}}</strong><small>All registered member records</small></div>
-        <div class="admin-card"><i class="material-icons metric-icon green-icon">verified_user</i><span>Active Members</span><strong>{{dashboard ? dashboard.Cards.ActiveMembers : '—'}}</strong><small>Active membership status</small></div>
-        <div class="admin-card"><i class="material-icons metric-icon">account_tree</i><span>Total Committees</span><strong>{{dashboard ? dashboard.Cards.TotalCommittees : '—'}}</strong><small>All recorded committees</small></div>
-        <div class="admin-card"><i class="material-icons metric-icon">badge</i><span>Total Positions</span><strong>{{dashboard ? dashboard.Cards.TotalPositions : '—'}}</strong><small>Defined position types</small></div>
-        <div class="admin-card"><i class="material-icons metric-icon">campaign</i><span>Published Announcements</span><strong>{{dashboard ? dashboard.Cards.Published : '—'}}</strong><small>Visible on the public portal</small></div>
-        <div class="admin-card"><i class="material-icons metric-icon yellow-icon">edit_note</i><span>Draft Announcements</span><strong>{{dashboard ? dashboard.Cards.Draft : '—'}}</strong><small>Not published</small></div>
+        <div class="admin-card"><i class="material-icons metric-icon">groups</i><span>Total Members</span><strong>{{dashboard ? dashboard.Cards.TotalMembers : '—'}}</strong></div>
+        <div class="admin-card"><i class="material-icons metric-icon green-icon">verified_user</i><span>Active Members</span><strong>{{dashboard ? dashboard.Cards.ActiveMembers : '—'}}</strong></div>
+        <div class="admin-card"><i class="material-icons metric-icon">account_tree</i><span>Total Committees</span><strong>{{dashboard ? dashboard.Cards.TotalCommittees : '—'}}</strong></div>
+        <div class="admin-card"><i class="material-icons metric-icon">badge</i><span>Total Positions</span><strong>{{dashboard ? dashboard.Cards.TotalPositions : '—'}}</strong></div>
+        <div class="admin-card"><i class="material-icons metric-icon">campaign</i><span>Published Announcements</span><strong>{{dashboard ? dashboard.Cards.Published : '—'}}</strong></div>
+        <div class="admin-card"><i class="material-icons metric-icon yellow-icon">edit_note</i><span>Draft Announcements</span><strong>{{dashboard ? dashboard.Cards.Draft : '—'}}</strong></div>
     </div>
-    <div class="dashboard-heading"><h2>Analytics</h2><div class="cms-tabs"><button type="button" ng-class="{selected:analyticsTab==='membership'}" ng-click="changeAnalyticsFunc('membership')">Membership Analytics</button><button type="button" ng-class="{selected:analyticsTab==='organization'}" ng-click="changeAnalyticsFunc('organization')">Organization Analytics</button></div></div>
-    <div class="chart-grid" ng-show="analyticsTab==='membership'">
-        <div class="admin-card"><h5>Members per Committee</h5><p class="chart-empty" ng-if="dashboard && !dashboard.Cards.TotalMembers">No member records yet.</p><div class="chart-box"><canvas id="committeeChart"></canvas></div></div>
-        <div class="admin-card"><h5>Active Members per Committee</h5><p class="chart-empty" ng-if="dashboard && !dashboard.Cards.ActiveMembers">No active members yet.</p><div class="chart-box"><canvas id="activeChart"></canvas></div></div>
-        <div class="admin-card"><div class="dashboard-heading"><h5>Monthly Member Registrations</h5><div><label for="dashboardYear">Year</label><select id="dashboardYear" class="browser-default year-select" ng-model="dashboardYear" ng-options="y for y in dashboard.Years" ng-change="loadDashboardFunc()"></select></div></div><div class="chart-box"><canvas id="monthChart"></canvas></div></div>
-        <div class="admin-card"><h5>Membership Status Distribution</h5><p class="chart-empty" ng-if="dashboard && !dashboard.Cards.TotalMembers">No member records yet.</p><div class="chart-box"><canvas id="statusChart"></canvas></div></div>
+    <div class="dashboard-heading analytics-heading">
+        <h2>Analytics</h2>
+        <div class="cms-tabs analytics-tabs">
+            <button type="button" ng-class="{selected:analyticsTab==='membership'}" ng-click="changeAnalyticsFunc('membership')">Membership</button>
+            <button type="button" ng-class="{selected:analyticsTab==='registrations'}" ng-click="changeAnalyticsFunc('registrations')">Registration trends</button>
+            <button type="button" ng-class="{selected:analyticsTab==='organization'}" ng-click="changeAnalyticsFunc('organization')">Organization</button>
+        </div>
+    </div>
+    <div class="chart-grid membership-charts" ng-show="analyticsTab==='membership'">
+        <div class="admin-card">
+            <h5>Committee membership</h5><p class="chart-caption">Total and active members by committee</p>
+            <p class="chart-empty" ng-if="dashboard && !dashboard.Cards.TotalMembers">No member records yet.</p>
+            <div class="chart-box committee-chart" ng-style="{height: committeeChartHeightFunc()}" ng-show="dashboard && dashboard.Cards.TotalMembers"><canvas id="committeeChart"></canvas></div>
+        </div>
+        <div class="admin-card">
+            <h5>Membership status</h5><p class="chart-caption">Distribution of registered members</p>
+            <p class="chart-empty" ng-if="dashboard && !dashboard.Cards.TotalMembers">No member records yet.</p>
+            <div class="chart-box" ng-show="dashboard && dashboard.Cards.TotalMembers"><canvas id="statusChart"></canvas></div>
+        </div>
+    </div>
+    <div class="chart-grid trend-charts" ng-show="analyticsTab==='registrations'">
+        <div class="admin-card">
+            <div class="dashboard-heading chart-title-row"><div><h5>Monthly member registrations</h5><p class="chart-caption">New member records by month</p></div><div><label for="dashboardYear">Year</label><select id="dashboardYear" class="browser-default year-select" ng-model="dashboardYear" ng-options="y for y in dashboard.Years" ng-change="loadDashboardFunc()"></select></div></div>
+            <div class="chart-box"><canvas id="monthChart"></canvas></div>
+        </div>
     </div>
     <div class="chart-grid" ng-show="analyticsTab==='organization'">
-        <div class="admin-card"><h5>Members per Position</h5><p class="chart-empty" ng-if="dashboard && !dashboard.Cards.TotalMembers">No member records yet.</p><div class="chart-box"><canvas id="positionChart"></canvas></div></div>
-        <div class="admin-card"><h5>Announcement Status Distribution</h5><p class="chart-empty" ng-if="dashboard && !dashboard.Announcements.length">No announcements yet.</p><div class="chart-box"><canvas id="announcementChart"></canvas></div></div>
+        <div class="admin-card"><h5>Members per position</h5><p class="chart-caption">Membership by assigned position</p><p class="chart-empty" ng-if="dashboard && !dashboard.Cards.TotalMembers">No member records yet.</p><div class="chart-box" ng-show="dashboard && dashboard.Cards.TotalMembers"><canvas id="positionChart"></canvas></div></div>
+        <div class="admin-card"><h5>Announcement status</h5><p class="chart-caption">Distribution of announcement records</p><p class="chart-empty" ng-if="dashboard && !dashboard.Announcements.length">No announcements yet.</p><div class="chart-box" ng-show="dashboard && dashboard.Announcements.length"><canvas id="announcementChart"></canvas></div></div>
     </div>
-    <div class="admin-card records-panel">
+    <div class="dashboard-heading records-heading"><h2>Organization records</h2></div>
+    <div class="admin-card records-panel" ng-show="dashboard">
         <div class="dashboard-heading">
             <div class="cms-tabs records-tabs">
                 <button type="button" ng-class="{selected:recordTab==='members'}" ng-click="changeRecordsFunc('members')">Members</button>
@@ -32,14 +54,14 @@
                 <button type="button" ng-class="{selected:recordTab==='positions'}" ng-click="changeRecordsFunc('positions')">Positions</button>
                 <button type="button" ng-class="{selected:recordTab==='announcements'}" ng-click="changeRecordsFunc('announcements')">Announcements</button>
             </div>
-            <a ng-show="recordTab==='members'" class="site-button" href="@Url.Action("Members","Main")">Manage Members</a>
-            <a ng-show="recordTab==='committees' || recordTab==='positions'" class="site-button" href="@Url.Action("CMS","Main",new {tab="committees"})">Manage Committees &amp; Positions</a>
-            <a ng-show="recordTab==='announcements'" class="site-button" href="@Url.Action("CMS","Main",new {tab="announcements"})">Manage Announcements</a>
+            <a ng-show="recordTab==='members'" class="site-button" href="" ng-click="navigateFunc('Members')">Manage Members</a>
+            <a ng-show="recordTab==='committees' || recordTab==='positions'" class="site-button" href="" ng-click="navigateFunc('CMS', 'committees')">Manage Committees &amp; Positions</a>
+            <a ng-show="recordTab==='announcements'" class="site-button" href="" ng-click="navigateFunc('CMS', 'announcements')">Manage Announcements</a>
         </div>
-        <p class="red-text" ng-if="dashboard.MissingMemberLinks">{{dashboard.MissingMemberLinks}} member record(s) have missing database links. They are counted in the totals but require database review before appearing in the directory.</p>
-        <div class="table-scroll" ng-show="recordTab==='members'"><table class="striped org-datatable"><thead><tr><th>Member ID</th><th>Full Name</th><th>Username</th><th>Committee</th><th>Role</th><th>Status</th><th>Registered</th></tr></thead><tbody><tr ng-repeat="m in dashboard.RecentMembers"><td>{{m.MemberID}}</td><td>{{m.FName}} {{m.LName}}</td><td>{{m.Username}}</td><td>{{m.Committee}}</td><td>{{m.Position}}</td><td><span class="status-pill" ng-class="statusClassFunc(m.Status)">{{m.Status}}</span></td><td data-order="{{dateOrderFunc(m.CreatedAt)}}">{{dateText(m.CreatedAt)}}</td></tr></tbody></table></div>
-        <div class="table-scroll" ng-show="recordTab==='committees'"><table class="striped org-datatable"><thead><tr><th>Committee</th><th>Total Members</th><th>Active Members</th><th>Status</th></tr></thead><tbody><tr ng-repeat="c in dashboard.Committees"><td>{{c.Name}}</td><td>{{c.Total}}</td><td>{{c.Active}}</td><td><span class="status-pill" ng-class="statusClassFunc(c.Status)">{{c.Status}}</span></td></tr></tbody></table></div>
-        <div class="table-scroll" ng-show="recordTab==='positions'"><table class="striped org-datatable"><thead><tr><th>Position</th><th>Committee</th><th>Assigned Members</th><th>Admin Access</th><th>Status</th></tr></thead><tbody><tr ng-repeat="p in dashboard.Positions"><td>{{p.Position}}</td><td>{{p.Committee}}</td><td>{{p.Total}}</td><td>{{p.Admin}}</td><td>{{p.Status}}</td></tr></tbody></table></div>
-        <div class="table-scroll" ng-show="recordTab==='announcements'"><table class="striped org-datatable"><thead><tr><th>Title</th><th>Author</th><th>Status</th><th>Created</th><th>Published</th></tr></thead><tbody><tr ng-repeat="a in dashboard.Announcements"><td>{{a.title}}</td><td>{{a.Author}}</td><td><span class="status-pill" ng-class="statusClassFunc(a.statusName)">{{a.statusName}}</span></td><td data-order="{{dateOrderFunc(a.createdAt)}}">{{dateText(a.createdAt)}}</td><td data-order="{{dateOrderFunc(a.publishedAt)}}">{{dateText(a.publishedAt)}}</td></tr></tbody></table></div>
+        <p class="notice-panel" ng-if="dashboard.MissingMemberLinks">{{dashboard.MissingMemberLinks}} member record(s) have missing database links. They are counted in the totals but require database review before appearing in the directory.</p>
+        <div class="table-scroll" ng-show="recordTab==='members'"><table class="org-datatable"><thead><tr><th scope="col">Member ID</th><th scope="col">Full Name</th><th scope="col">Username</th><th scope="col">Committee</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Registered</th></tr></thead><tbody><tr ng-repeat="m in dashboard.RecentMembers"><td>{{m.MemberID}}</td><td class="table-name">{{m.FName}} {{m.LName}}</td><td>{{m.Username}}</td><td>{{m.Committee}}</td><td>{{m.Position}}</td><td><span class="status-pill" ng-class="statusClassFunc(m.Status)">{{m.Status}}</span></td><td data-order="{{dateOrderFunc(m.CreatedAt)}}">{{dateText(m.CreatedAt)}}</td></tr></tbody></table></div>
+        <div class="table-scroll" ng-show="recordTab==='committees'"><table class="org-datatable"><thead><tr><th scope="col">Committee</th><th scope="col">Total Members</th><th scope="col">Active Members</th><th scope="col">Status</th></tr></thead><tbody><tr ng-repeat="c in dashboard.Committees"><td class="table-name">{{c.Name}}</td><td>{{c.Total}}</td><td>{{c.Active}}</td><td><span class="status-pill" ng-class="statusClassFunc(c.Status)">{{c.Status}}</span></td></tr></tbody></table></div>
+        <div class="table-scroll" ng-show="recordTab==='positions'"><table class="org-datatable"><thead><tr><th scope="col">Position</th><th scope="col">Committee</th><th scope="col">Assigned Members</th><th scope="col">Admin Access</th><th scope="col">Status</th></tr></thead><tbody><tr ng-repeat="p in dashboard.Positions"><td class="table-name">{{p.Position}}</td><td>{{p.Committee}}</td><td>{{p.Total}}</td><td>{{p.Admin}}</td><td>{{p.Status}}</td></tr></tbody></table></div>
+        <div class="table-scroll" ng-show="recordTab==='announcements'"><table class="org-datatable"><thead><tr><th scope="col">Title</th><th scope="col">Author</th><th scope="col">Status</th><th scope="col">Created</th><th scope="col">Published</th></tr></thead><tbody><tr ng-repeat="a in dashboard.Announcements"><td class="table-name">{{a.title}}</td><td>{{a.Author}}</td><td><span class="status-pill" ng-class="statusClassFunc(a.statusName)">{{a.statusName}}</span></td><td data-order="{{dateOrderFunc(a.createdAt)}}">{{dateText(a.createdAt)}}</td><td data-order="{{dateOrderFunc(a.publishedAt)}}">{{dateText(a.publishedAt)}}</td></tr></tbody></table></div>
     </div>
 </div>

@@ -2,26 +2,53 @@
 @{
     ViewBag.Title = "My Profile";
     Layout = "~/Views/Shared/_MainLayout.cshtml";
+    string initials = (String.IsNullOrEmpty(Model.FName) ? "" : Model.FName.Substring(0, 1)) +
+                      (String.IsNullOrEmpty(Model.LName) ? "" : Model.LName.Substring(0, 1));
+    string statusClass = Model.Status == "Active" ? "good-status" : Model.Status == "Pending" ? "waiting-status" : "other-status";
 }
-<div class="container admin-page">
-    <h1>My Profile</h1>
-    <div class="admin-card">
-        <h5>@Model.FName @Model.MName @Model.LName</h5>
-        <dl class="profile-grid">
-            <dt>Member code</dt>
-            <dd>@Model.MemberID</dd>
-            <dt>Username</dt>
-            <dd>@Model.Username</dd>
-            <dt>Email</dt>
-            <dd>@Model.Email</dd>
-            <dt>Contact number</dt>
-            <dd>@Model.ContactNumber</dd>
-            <dt>Committee</dt>
-            <dd>@Model.Committee</dd>
-            <dt>Position</dt>
-            <dd>@Model.Position</dd>
-            <dt>Membership status</dt>
-            <dd>@Model.Status</dd>
-        </dl>
+<div hidden data-org-page="Profile">@Html.AntiForgeryToken()</div>
+<section class="profile-page">
+    <div class="site-width">
+        <h1>My Profile</h1>
+        <p>View your registered details and current committee assignment.</p>
+        <article class="site-card profile-summary">
+            <span class="avatar" aria-hidden="true">@initials.ToUpperInvariant()</span>
+            <div>
+                <h2>@Model.FName @Model.MName @Model.LName</h2>
+                <span class="status-pill @statusClass">@Model.Status</span>
+                <p>Member ID: @Model.MemberID</p>
+            </div>
+            <div class="profile-assignment">
+                <p>Current assignment</p>
+                <strong>@Model.Position</strong>
+                <p>@Model.Committee</p>
+            </div>
+        </article>
+        <div class="profile-columns">
+            <article class="site-card">
+                <h2>Account &amp; Contact Information</h2>
+                <dl class="profile-grid">
+                    <dt>Member ID</dt>
+                    <dd>@Model.MemberID</dd>
+                    <dt>Username</dt>
+                    <dd>@Model.Username</dd>
+                    <dt>Email</dt>
+                    <dd>@Model.Email</dd>
+                    <dt>Contact number</dt>
+                    <dd>@Model.ContactNumber</dd>
+                </dl>
+            </article>
+            <article class="site-card">
+                <h2>Organization Details</h2>
+                <dl class="profile-grid">
+                    <dt>Committee</dt>
+                    <dd>@Model.Committee</dd>
+                    <dt>Position</dt>
+                    <dd>@Model.Position</dd>
+                    <dt>Membership status</dt>
+                    <dd><span class="status-pill @statusClass">@Model.Status</span></dd>
+                </dl>
+            </article>
+        </div>
     </div>
-</div>
+</section>

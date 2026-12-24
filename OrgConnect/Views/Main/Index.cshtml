@@ -5,17 +5,23 @@
     Layout = "~/Views/Shared/_MainLayout.cshtml";
     var announcements = (IEnumerable<OrgConnect.Models.Tables.TblAnnouncementsModel>)ViewBag.Announcements;
 }
-<section class="site-section">
-    <div class="site-width split-layout">
-        <div>
+<div hidden data-org-page="Index">@Html.AntiForgeryToken()</div>
+<section class="home-hero">
+    <img class="hero-photo" src="@Url.Content("~/Content/Images/campus-members.png")" alt="University students collaborating at a campus activity" />
+    <div class="site-width hero-content">
+        <div class="hero-copy">
+            <div class="hero-kicker"><i class="material-icons">groups</i> Student organization portal</div>
             <h1>@ViewBag.WelcomeMessage</h1>
             <p class="site-lead">@ViewBag.WelcomeContent</p>
-            <div class="site-actions"><a class="site-button" href="@Url.Action("RegistrationPage","Main")">Register Now <i class="material-icons">arrow_forward</i></a><a class="site-button outline-button" href="@Url.Action("AboutPage","Main")">Learn More</a></div>
+            <div class="site-actions">
+                <a class="site-button gold-button" href="" ng-click="navigateFunc('RegistrationPage')">Register Now <i class="material-icons">arrow_forward</i></a>
+                <a class="site-button hero-secondary" href="" ng-click="navigateFunc('AboutPage')">Learn More</a>
+            </div>
         </div>
-        <img class="site-photo" src="@Url.Content("~/Content/Images/campus-members.png")" alt="University students collaborating at a campus activity" />
+        <button type="button" class="hero-scroll" ng-click="scrollToSectionFunc('member-features')"><i class="material-icons">keyboard_arrow_down</i> Explore OrgConnect</button>
     </div>
 </section>
-<section class="site-section pale-section">
+<section class="site-section pale-section" id="member-features">
     <div class="site-width">
         <h2>Everything members need in one place</h2>
         <p>Stay connected to the people and activities that make up your organization.</p>
@@ -26,15 +32,18 @@
         </div>
     </div>
 </section>
-<section class="site-section">
+<section class="site-section" id="announcements">
     <div class="site-width">
-        <h2>Latest Announcements</h2>
+        <div class="announcement-heading">
+            <h2>Latest announcements</h2>
+            <a class="site-button outline-button" href="" ng-click="navigateFunc('AnnouncementsPage')">View All Announcements <i class="material-icons">arrow_forward</i></a>
+        </div>
         @if (announcements.Any())
         {
             <div class="feature-cards">
                 @foreach (var item in announcements)
                 {
-                    <article class="site-card announcement-card"><small>@(item.publishedAt.HasValue ? item.publishedAt.Value.ToString("MMMM d, yyyy") : "Published")</small><h3>@item.title</h3><p>@item.message</p></article>
+                    <article class="site-card announcement-card"><small><i class="material-icons" aria-hidden="true">calendar_today</i>@(item.publishedAt.HasValue ? item.publishedAt.Value.ToString("MMMM d, yyyy") : "Published")</small><h3>@item.title</h3><p>@item.message</p></article>
                 }
             </div>
         }
@@ -51,4 +60,4 @@
         </div>
     </div>
 </section>
-<section class="site-cta"><div class="site-width"><div><h2>Ready to join the organization?</h2><p>Create your member account and stay connected.</p></div><a class="site-button gold-button" href="@Url.Action("RegistrationPage","Main")">Register Now <i class="material-icons">arrow_forward</i></a></div></section>
+<section class="site-cta"><div class="site-width"><div><h2>Ready to join the organization?</h2><p>Create your member account and stay connected.</p></div><a class="site-button gold-button" href="" ng-click="navigateFunc('RegistrationPage')">Register Now <i class="material-icons">arrow_forward</i></a></div></section>

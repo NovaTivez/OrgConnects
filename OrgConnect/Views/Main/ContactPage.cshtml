@@ -8,37 +8,166 @@
     var startDay = settings == null ? null : days.FirstOrDefault(x => x.dayID == settings.officeStartDay);
     var endDay = settings == null ? null : days.FirstOrDefault(x => x.dayID == settings.officeEndDay);
 }
-<section class="site-intro"><div class="site-width"><h1>Contact Us</h1><p>Reach out for membership questions, committee inquiries and office assistance.</p></div></section>
-<section class="site-section pale-section">
-    <div class="site-width contact-grid">
-        <article class="site-card">
-            <h2>Organization Information</h2><dl class="contact-details">
-                <dt><i class="material-icons">business</i>Organization Name</dt>
-                <dd>@(settings == null ? "Not set" : settings.organizationName)</dd>
-                <dt><i class="material-icons">person</i>Contact Person</dt>
-                <dd>@(settings == null ? "Not set" : settings.contactPerson)</dd>
-                <dt><i class="material-icons">email</i>Contact Email</dt>
-                <dd>@if (settings != null)
-                {<a href="mailto:@settings.contactEmail">@settings.contactEmail</a> }
-            else
-            { <span>Not set</span>}</dd>
-                <dt><i class="material-icons">phone</i>Contact Number</dt>
-                <dd>@if (settings != null)
-                {<a href="tel:@settings.contactNumber">@settings.contactNumber</a> }
-            else
-            { <span>Not set</span>}</dd>
-                <dt><i class="material-icons">location_on</i>Office Address</dt>
-                <dd>@(settings == null ? "Not set" : settings.officeAddress)</dd>
-            </dl>
-        </article>
-        <article class="site-card">
-            <h2>Office Information</h2><p>Visit or send an email during office hours.</p><dl class="contact-details">
-                <dt><i class="material-icons">calendar_today</i>Office Days</dt>
-                <dd>@(startDay == null || endDay == null ? "Not set" : startDay.dayName + " to " + endDay.dayName)</dd>
-                <dt><i class="material-icons">schedule</i>Office Hours</dt>
-                <dd>@(settings == null ? "Not set" : DateTime.Today.Add(settings.officeStartTime).ToString("h:mm tt") + " – " + DateTime.Today.Add(settings.officeEndTime).ToString("h:mm tt"))</dd>
-            </dl>@if (settings != null && !String.IsNullOrWhiteSpace(settings.contactEmail))
-            {<a class="site-button" href="mailto:@settings.contactEmail"><i class="material-icons">mail</i>Send an Email</a>}
-        </article>
-    </div>
-</section>
+<div hidden data-org-page="ContactPage">@Html.AntiForgeryToken()</div>
+<div class="contact-page">
+    <section class="contact-hero">
+        <div class="site-width contact-hero-inner">
+            <div>
+                <h1>Contact Us</h1>
+                <p>Need help with membership, committee assignments or your account? Get in touch with the organization.</p>
+            </div>
+            @if (settings != null && !String.IsNullOrWhiteSpace(settings.contactEmail))
+            {
+                <a class="site-button gold-button" href="mailto:@settings.contactEmail">
+                    <i class="material-icons" aria-hidden="true">mail_outline</i> Send an Email
+                </a>
+            }
+        </div>
+    </section>
+
+    <section class="contact-main" aria-label="Contact information and frequently asked questions">
+        <div class="site-width contact-board">
+            <div class="contact-information">
+                <article class="contact-panel">
+                    <div class="contact-panel-heading">
+                        <span class="contact-panel-icon"><i class="material-icons" aria-hidden="true">business</i></span>
+                        <div><h2>Organization Information</h2><p>Reach the right person for assistance.</p></div>
+                    </div>
+                    <dl class="contact-info-list">
+                        <div class="contact-info-row">
+                            <i class="material-icons" aria-hidden="true">corporate_fare</i>
+                            <div><dt>Organization name</dt><dd>@(settings == null ? "Not set" : settings.organizationName)</dd></div>
+                        </div>
+                        <div class="contact-info-row">
+                            <i class="material-icons" aria-hidden="true">person_outline</i>
+                            <div><dt>Contact person</dt><dd>@(settings == null ? "Not set" : settings.contactPerson)</dd></div>
+                        </div>
+                        <div class="contact-info-row">
+                            <i class="material-icons" aria-hidden="true">mail_outline</i>
+                            <div>
+                                <dt>Email address</dt>
+                                <dd>
+                                    @if (settings != null && !String.IsNullOrWhiteSpace(settings.contactEmail))
+                                    {
+                                        <a href="mailto:@settings.contactEmail">@settings.contactEmail</a>
+                                    }
+                                    else
+                                    {
+                                        <span>Not set</span>
+                                    }
+                                </dd>
+                            </div>
+                        </div>
+                        <div class="contact-info-row">
+                            <i class="material-icons" aria-hidden="true">call</i>
+                            <div>
+                                <dt>Contact number</dt>
+                                <dd>
+                                    @if (settings != null && !String.IsNullOrWhiteSpace(settings.contactNumber))
+                                    {
+                                        <a href="tel:@settings.contactNumber">@settings.contactNumber</a>
+                                    }
+                                    else
+                                    {
+                                        <span>Not set</span>
+                                    }
+                                </dd>
+                            </div>
+                        </div>
+                        <div class="contact-info-row">
+                            <i class="material-icons" aria-hidden="true">location_on</i>
+                            <div><dt>Office address</dt><dd>@(settings == null ? "Not set" : settings.officeAddress)</dd></div>
+                        </div>
+                    </dl>
+                </article>
+
+                <article class="contact-panel contact-office-panel">
+                    <div class="contact-panel-heading">
+                        <span class="contact-panel-icon"><i class="material-icons" aria-hidden="true">schedule</i></span>
+                        <div><h2>Office Information</h2><p>Campus visiting hours.</p></div>
+                    </div>
+                    <dl class="contact-office-grid">
+                        <div class="contact-info-row"><i class="material-icons" aria-hidden="true">date_range</i><div><dt>Office days</dt><dd>@(startDay == null || endDay == null ? "Not set" : startDay.dayName + " to " + endDay.dayName)</dd></div></div>
+                        <div class="contact-info-row"><i class="material-icons" aria-hidden="true">schedule</i><div><dt>Office hours</dt><dd>@(settings == null ? "Not set" : DateTime.Today.Add(settings.officeStartTime).ToString("h:mm tt") + " – " + DateTime.Today.Add(settings.officeEndTime).ToString("h:mm tt"))</dd></div></div>
+                    </dl>
+                    @if (settings != null && !String.IsNullOrWhiteSpace(settings.contactEmail))
+                    {
+                        <div class="contact-office-actions">
+                            <a class="site-button" href="mailto:@settings.contactEmail">
+                                <i class="material-icons" aria-hidden="true">mail_outline</i> Send an Email
+                            </a>
+                        </div>
+                    }
+                </article>
+            </div>
+
+            <section class="contact-panel contact-faq-panel" aria-labelledby="contactFaqTitle">
+                <div class="contact-panel-heading">
+                    <span class="contact-panel-icon"><i class="material-icons" aria-hidden="true">help_outline</i></span>
+                    <div><h2 id="contactFaqTitle">Frequently Asked Questions</h2><p>Quick answers about using OrgConnect.</p></div>
+                </div>
+                <div class="contact-faq-list">
+                    <details class="contact-faq-item" name="contact-faq" open>
+                        <summary>
+                            <span>How do I register as a member?</span>
+                            <i class="material-icons" aria-hidden="true">expand_more</i>
+                        </summary>
+                        <div class="contact-faq-answer">
+                            <p>Open the <a href="" ng-click="navigateFunc('RegistrationPage')">registration page</a>, complete the required personal and account information, and select an available committee and role before submitting your registration.</p>
+                        </div>
+                    </details>
+
+                    <details class="contact-faq-item" name="contact-faq">
+                        <summary>
+                            <span>Where can I view my membership details?</span>
+                            <i class="material-icons" aria-hidden="true">expand_more</i>
+                        </summary>
+                        <div class="contact-faq-answer">
+                            <p><a href="" ng-click="navigateFunc('LoginPage')">Sign in</a> to your account and open My Profile to view your membership details, assigned committee and position.</p>
+                        </div>
+                    </details>
+
+                    <details class="contact-faq-item" name="contact-faq">
+                        <summary>
+                            <span>Where can I find official announcements?</span>
+                            <i class="material-icons" aria-hidden="true">expand_more</i>
+                        </summary>
+                        <div class="contact-faq-answer">
+                            <p>Visit the <a href="" ng-click="navigateFunc('AnnouncementsPage')">Announcements page</a> to read published organization updates and important notices. The latest announcements are also available on the homepage.</p>
+                        </div>
+                    </details>
+
+                    <details class="contact-faq-item" name="contact-faq">
+                        <summary>
+                            <span>Can I update my membership information or committee?</span>
+                            <i class="material-icons" aria-hidden="true">expand_more</i>
+                        </summary>
+                        <div class="contact-faq-answer">
+                            <p>Contact the organization administrator using the contact details on this page to request changes to your membership information, committee or position.</p>
+                        </div>
+                    </details>
+
+                    <details class="contact-faq-item" name="contact-faq">
+                        <summary>
+                            <span>What should I do if I cannot access my account?</span>
+                            <i class="material-icons" aria-hidden="true">expand_more</i>
+                        </summary>
+                        <div class="contact-faq-answer">
+                            <p>Check that your username and password are correct. If you still cannot sign in, contact the organization administrator for assistance. Do not share your password.</p>
+                        </div>
+                    </details>
+
+                    <details class="contact-faq-item" name="contact-faq">
+                        <summary>
+                            <span>When can I contact or visit the organization?</span>
+                            <i class="material-icons" aria-hidden="true">expand_more</i>
+                        </summary>
+                        <div class="contact-faq-answer">
+                            <p>Refer to the Office Information section for the current office days and hours. You may also reach the organization using the listed email address or contact number.</p>
+                        </div>
+                    </details>
+                </div>
+            </section>
+        </div>
+    </section>
+</div>

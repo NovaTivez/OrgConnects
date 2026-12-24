@@ -1,102 +1,84 @@
-﻿@{
-    string action = ViewContext.RouteData.Values["action"].ToString();
-    bool adminLayout = ViewBag.ShowAdmin == true && (action == "Dashboard" || action == "Members" || action == "CMS" || action == "Profile");
-    var contact = ViewBag.FooterSettings as OrgConnect.Models.Tables.TblOrganizationSettingsModel;
-}
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewBag.Title - OrgConnect</title>
+    <title>OrgConnect</title>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" />
     <link rel="stylesheet" href="https://cdn.datatables.net/v/dt/dt-3.1.8/datatables.min.css" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/OrgConnect.css?v=9")" />
+    <link rel="stylesheet" href="/Content/OrgConnect.css?v=18" />
 </head>
-<body ng-app="OrgConnectModule" ng-controller="OrgConnectController" ng-cloak class="@(adminLayout ? "admin-body" : "public-body")">
-    <div hidden>@Html.AntiForgeryToken()</div>
-    @if (adminLayout)
-    {
-        <aside class="org-sidebar" ng-class="{open:sidebarOpen}">
-            <a class="org-logo" href="@Url.Action("Dashboard","Main")"><span class="org-mark"><i class="material-icons">hub</i></span><span>OrgConnect<small>Admin Portal</small></span></a>
-            <a class="@(action == "Dashboard" ? "current" : "")" href="@Url.Action("Dashboard","Main")"><i class="material-icons">dashboard</i>Dashboard</a>
-            <a class="@(action == "Members" ? "current" : "")" href="@Url.Action("Members","Main")"><i class="material-icons">groups</i>Member Management</a>
-            <a class="@(action == "CMS" && ViewBag.CmsTab == "committees" ? "current" : "")" href="@Url.Action("CMS","Main",new {tab="committees"})"><i class="material-icons">account_tree</i>Committees &amp; Positions</a>
-            <a class="@(action == "CMS" && ViewBag.CmsTab == "announcements" ? "current" : "")" href="@Url.Action("CMS","Main",new {tab="announcements"})"><i class="material-icons">campaign</i>Announcements</a>
-            <a class="@(action == "CMS" && ViewBag.CmsTab == "pages" ? "current" : "")" href="@Url.Action("CMS","Main",new {tab="pages"})"><i class="material-icons">web</i>Website Content</a>
-            <a class="@(action == "CMS" && ViewBag.CmsTab == "settings" ? "current" : "")" href="@Url.Action("CMS","Main",new {tab="settings"})"><i class="material-icons">settings</i>Organization Settings</a>
-            <a class="@(action == "CMS" && ViewBag.CmsTab == "logs" ? "current" : "")" href="@Url.Action("CMS","Main",new {tab="logs"})"><i class="material-icons">history</i>Activity Logs</a>
-            <a class="@(action == "Profile" ? "current" : "")" href="@Url.Action("Profile","Main")"><i class="material-icons">person</i>My Profile</a>
-            <a href="@Url.Action("Index","Main")"><i class="material-icons">public</i>Public Website</a>
-            @using (Html.BeginForm("Logout", "Main", FormMethod.Post))
-            {
-                @Html.AntiForgeryToken()
-                <button type="submit" class="sidebar-logout"><i class="material-icons">logout</i>Sign Out</button>
-            }
-        </aside>
-        <div class="sidebar-backdrop" ng-show="sidebarOpen" ng-click="sidebarOpen=false"></div>
-        <div class="admin-shell">
-            <header class="admin-top"><div><button type="button" class="sidebar-toggle" ng-click="sidebarOpen=!sidebarOpen" aria-label="Toggle navigation"><i class="material-icons">menu</i></button><strong>@ViewBag.Title</strong></div><span>@ViewBag.AdminName <small>Organization Admin</small></span></header>
-            <main>@RenderBody()</main>
-        </div>
-    }
-    else
-    {
-        <header class="public-header">
+<body ng-app="OrgConnectModule" ng-controller="OrgConnectController" ng-init="loadLayoutFunc()" ng-cloak
+      ng-class="isAdminLayoutFunc() ? 'admin-body' : 'public-body'">
+    <aside class="org-sidebar" ng-show="isAdminLayoutFunc()" ng-class="{open:sidebarOpen}">
+        <a href="" class="org-logo" ng-click="navigateFunc('Dashboard')"><span class="org-mark"><i class="material-icons">hub</i></span><span>OrgConnect<small>Admin Portal</small></span></a>
+        <a href="" ng-click="navigateFunc('Dashboard')" ng-class="{current: isCurrentPageFunc('Dashboard')}"><i class="material-icons">dashboard</i>Dashboard</a>
+        <div class="sidebar-group">Management</div>
+        <a href="" ng-click="navigateFunc('Members')" ng-class="{current: isCurrentPageFunc('Members')}"><i class="material-icons">groups</i>Member Management</a>
+        <a href="" ng-click="navigateFunc('CMS', 'committees')" ng-class="{current: isCurrentPageFunc('CMS', 'committees')}"><i class="material-icons">account_tree</i>Committees &amp; Positions</a>
+        <a href="" ng-click="navigateFunc('CMS', 'announcements')" ng-class="{current: isCurrentPageFunc('CMS', 'announcements')}"><i class="material-icons">campaign</i>Announcements</a>
+        <a href="" ng-click="navigateFunc('CMS', 'pages')" ng-class="{current: isCurrentPageFunc('CMS', 'pages')}"><i class="material-icons">web</i>Website Content</a>
+        <a href="" ng-click="navigateFunc('CMS', 'settings')" ng-class="{current: isCurrentPageFunc('CMS', 'settings')}"><i class="material-icons">settings</i>Organization Settings</a>
+        <a href="" ng-click="navigateFunc('CMS', 'logs')" ng-class="{current: isCurrentPageFunc('CMS', 'logs')}"><i class="material-icons">history</i>Activity Logs</a>
+        <div class="sidebar-group">Account</div>
+        <a href="" ng-click="navigateFunc('Profile')" ng-class="{current: isCurrentPageFunc('Profile')}"><i class="material-icons">person</i>My Profile</a>
+        <a href="" ng-click="navigateFunc('Index')"><i class="material-icons">public</i>Public Website</a>
+        <button type="button" class="sidebar-logout" ng-click="logoutFunc()" ng-disabled="logoutSaving">
+            <i class="material-icons">logout</i>Sign Out
+        </button>
+    </aside>
+    <div class="sidebar-backdrop" ng-show="isAdminLayoutFunc() && sidebarOpen" ng-click="sidebarOpen=false"></div>
+    <div ng-class="isAdminLayoutFunc() ? 'admin-shell' : 'public-shell'">
+        <header class="admin-top" ng-show="isAdminLayoutFunc()">
+            <div><button type="button" class="sidebar-toggle" ng-click="sidebarOpen=!sidebarOpen" aria-label="Toggle navigation"><i class="material-icons">menu</i></button><strong>{{pageTitle}}</strong></div>
+            <span><span class="avatar" aria-hidden="true"><i class="material-icons">person</i></span><span class="admin-name">{{layoutData.AdminName || 'Admin'}}<small>Organization Admin</small></span></span>
+        </header>
+        <header class="public-header" ng-show="!isAdminLayoutFunc()">
             <div class="site-width public-nav">
-                <a class="org-logo" href="@Url.Action("Index","Main")"><span class="org-mark"><i class="material-icons">hub</i></span>OrgConnect</a>
+                <a href="" class="org-logo" ng-click="navigateFunc('Index')"><span class="org-mark"><i class="material-icons">hub</i></span>OrgConnect</a>
                 <button class="mobile-menu" type="button" ng-click="publicMenu=!publicMenu" aria-label="Toggle navigation"><i class="material-icons">menu</i></button>
                 <div class="public-links" ng-class="{open:publicMenu}">
-                    <a class="@(action == "Index" ? "current" : "")" href="@Url.Action("Index","Main")">Home</a>
-                    <a class="@(action == "AboutPage" ? "current" : "")" href="@Url.Action("AboutPage","Main")">About</a>
-                    <a class="@(action == "ContactPage" ? "current" : "")" href="@Url.Action("ContactPage","Main")">Contact</a>
-                    @if (Session["userID"] != null)
-                    {
-                        if (ViewBag.ShowAdmin == true)
-                        {<a href="@Url.Action("Dashboard","Main")">Dashboard</a> }
-                        <a href="@Url.Action("Profile","Main")">My Profile</a>
-                        using (Html.BeginForm("Logout", "Main", FormMethod.Post))
-                        {
-                            @Html.AntiForgeryToken()
-                            <button type="submit" class="site-button gold-button">Sign Out</button>
-                        }
-                    }
-                    else
-                    {
-                        <a class="site-button gold-button" href="@Url.Action("LoginPage","Main")"><i class="material-icons">login</i>Login</a>
-                    }
+                    <a href="" ng-click="navigateFunc('Index')" ng-class="{current: isCurrentPageFunc('Index')}">Home</a>
+                    <a href="" ng-click="navigateFunc('AboutPage')" ng-class="{current: isCurrentPageFunc('AboutPage')}">About</a>
+                    <a href="" ng-click="navigateFunc('AnnouncementsPage')" ng-class="{current: isCurrentPageFunc('AnnouncementsPage')}">Announcements</a>
+                    <a href="" ng-click="navigateFunc('ContactPage')" ng-class="{current: isCurrentPageFunc('ContactPage')}">Contact</a>
+                    <a href="" ng-click="navigateFunc('Dashboard')" ng-show="layoutData.IsAdmin">Dashboard</a>
+                    <a href="" ng-click="navigateFunc('Profile')" ng-class="{current: isCurrentPageFunc('Profile')}" ng-show="layoutData.IsLoggedIn">My Profile</a>
+                    <button type="button" class="site-button gold-button" ng-click="logoutFunc()" ng-show="layoutData.IsLoggedIn" ng-disabled="logoutSaving">Sign Out</button>
+                    <a href="" class="site-button gold-button" ng-click="navigateFunc('LoginPage')" ng-show="!layoutData.IsLoggedIn && (layoutReady || layoutError)"><i class="material-icons">login</i>Login</a>
                 </div>
             </div>
         </header>
+        <div class="layout-error" role="alert" ng-show="layoutError">
+            <i class="material-icons" aria-hidden="true">info_outline</i>
+            {{layoutError}} <button type="button" class="btn-flat" ng-click="loadLayoutFunc()">Retry</button>
+        </div>
         <main>@RenderBody()</main>
-        <footer class="public-footer">
+        <footer class="public-footer" ng-show="!isAdminLayoutFunc()">
             <div class="site-width footer-grid">
-                <div><a class="org-logo" href="@Url.Action("Index","Main")"><span class="org-mark"><i class="material-icons">hub</i></span>OrgConnect</a><p>A student organization portal for connected members and accessible information.</p></div>
-                <div><h6>Navigation</h6><a href="@Url.Action("Index","Main")">Home</a><a href="@Url.Action("AboutPage","Main")">About</a><a href="@Url.Action("ContactPage","Main")">Contact</a><a href="@Url.Action("RegistrationPage","Main")">Registration</a></div>
+                <div><a href="" class="org-logo" ng-click="navigateFunc('Index')"><span class="org-mark"><i class="material-icons">hub</i></span>OrgConnect</a><p>A student organization portal for connected members and accessible information.</p></div>
+                <div><h6>Navigation</h6><a href="" ng-click="navigateFunc('Index')">Home</a><a href="" ng-click="navigateFunc('AboutPage')">About</a><a href="" ng-click="navigateFunc('AnnouncementsPage')">Announcements</a><a href="" ng-click="navigateFunc('ContactPage')">Contact</a><a href="" ng-click="navigateFunc('RegistrationPage')">Registration</a></div>
                 <div>
                     <h6>Organization Contact</h6>
-                    @if (contact != null)
-                    {
-                        <p>@contact.officeAddress</p><a href="mailto:@contact.contactEmail">@contact.contactEmail</a><a href="tel:@contact.contactNumber">@contact.contactNumber</a>
-                    }
-                    else
-                    { <a href="@Url.Action("ContactPage","Main")">View contact information</a>}
+                    <p ng-show="layoutData.Contact.OfficeAddress">{{layoutData.Contact.OfficeAddress}}</p>
+                    <a ng-show="layoutData.Contact.ContactEmail" ng-href="{{'mailto:' + layoutData.Contact.ContactEmail}}">{{layoutData.Contact.ContactEmail}}</a>
+                    <a ng-show="layoutData.Contact.ContactNumber" ng-href="{{'tel:' + layoutData.Contact.ContactNumber}}">{{layoutData.Contact.ContactNumber}}</a>
+                    <a href="" ng-click="navigateFunc('ContactPage')" ng-show="!layoutData.Contact">View contact information</a>
                 </div>
             </div>
-            <div class="site-width footer-bottom">© @DateTime.Now.Year OrgConnect. All rights reserved.</div>
+            <div class="site-width footer-bottom">© {{currentYear}} OrgConnect. All rights reserved.</div>
         </footer>
-    }
-    <script src="@Url.Content("~/Scripts/jquery-3.7.0.min.js")"></script>
+    </div>
+    <script src="/Scripts/jquery-3.7.0.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="@Url.Content("~/Scripts/angular.min.js")"></script>
-    <script src="@Url.Content("~/Scripts/dataTables.min.js")"></script>
-    <script src="@Url.Content("~/Scripts/chart.min.js")"></script>
-    <script src="@Url.Content("~/Scripts/HolyScripts/Module.js")"></script>
-    <script src="@Url.Content("~/Scripts/HolyScripts/Service.js")"></script>
-    <script src="@Url.Content("~/Scripts/HolyScripts/Controller.js")"></script>
-    @RenderSection("scripts", required: false)
+    <script src="/Scripts/angular.min.js"></script>
+    <script src="/Scripts/dataTables.min.js"></script>
+    <script src="/Scripts/chart.min.js"></script>
+    <script src="/Scripts/HolyScripts/Module.js"></script>
+    <script src="/Scripts/HolyScripts/Service.js?v=12"></script>
+    <script src="/Scripts/HolyScripts/Controller.js?v=15"></script>
 </body>
 </html>

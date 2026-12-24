@@ -1,0 +1,43 @@
+﻿@using System.Linq
+@model IEnumerable<OrgConnect.Models.Tables.TblAnnouncementsModel>
+@{
+    ViewBag.Title = "Announcements";
+    Layout = "~/Views/Shared/_MainLayout.cshtml";
+}
+<div hidden data-org-page="AnnouncementsPage">@Html.AntiForgeryToken()</div>
+
+<section class="site-intro">
+    <div class="site-width">
+        <h1>Announcements</h1>
+        <p>Stay informed about official organization updates, activities and important notices.</p>
+    </div>
+</section>
+<section class="site-section announcement-page">
+    <div class="site-width">
+        @if (Model.Any())
+        {
+            <div class="announcement-grid">
+                @foreach (var item in Model)
+                {
+                    <article class="site-card announcement-card">
+                        <small>
+                            <i class="material-icons" aria-hidden="true">calendar_today</i>
+                            @(item.publishedAt.HasValue ? item.publishedAt.Value.ToString("MMMM d, yyyy") : "Published")
+                        </small>
+                        <h3>@item.title</h3>
+                        <p>@item.message</p>
+                    </article>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="site-card empty-state">
+                <i class="material-icons">notifications_none</i>
+                <h3>No published announcements yet</h3>
+                <p>Check back for official organization updates.</p>
+                <a class="site-button" href="" ng-click="navigateFunc('Index')">Back to Home</a>
+            </div>
+        }
+    </div>
+</section>
