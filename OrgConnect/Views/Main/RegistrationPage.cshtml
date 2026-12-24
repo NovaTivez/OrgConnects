@@ -29,8 +29,8 @@
 
             <div class="row admin-filters">
 
-                <div class="col s12 m4"><label>Committee</label><select class="browser-default" ng-model="committeeFilter" ng-change="filterMembersFunc()" ng-options="c for c in committeeList"><option value="">All committees</option></select></div>
-                <div class="col s12 m4"><label>Status</label><select class="browser-default" ng-model="statusFilter" ng-change="filterMembersFunc()" ng-options="s.statusName for s in memberStatuses"><option value="">All statuses</option></select></div>
+                <div class="col s12 m4"><label for="memberCommitteeFilter">Committee</label><select id="memberCommitteeFilter" class="browser-default" ng-model="committeeFilter" ng-change="filterMembersFunc()" ng-options="c for c in committeeList"><option value="">All committees</option></select></div>
+                <div class="col s12 m4"><label for="memberStatusFilter">Membership status</label><select id="memberStatusFilter" class="browser-default" ng-model="statusFilter" ng-change="filterMembersFunc()" ng-options="s.statusName for s in memberStatuses"><option value="">All statuses</option></select></div>
             </div>
             <div class="directory-table-wrap">
                 <table class="directory-table org-datatable has-actions" id="memberTable">
@@ -38,13 +38,9 @@
                         <tr>
                             <th scope="col">Member ID</th>
                             <th scope="col">Full Name</th>
-                            <th scope="col">Username</th>
-                            <th scope="col">Email</th>
-                            <th scope="col">Contact Number</th>
                             <th scope="col">Group / Committee</th>
                             <th scope="col">Role</th>
                             <th scope="col">Status</th>
-                            <th scope="col">Account</th>
                             <th scope="col">Actions</th>
                         </tr>
                     </thead>
@@ -52,17 +48,13 @@
                         <tr ng-repeat="user in userarray track by user.DatabaseID">
                             <td>{{user.MemberID}}</td>
                             <td class="table-name">{{user.FName}} {{user.LName}}</td>
-                            <td>{{user.Username}}</td>
-                            <td>{{user.Email}}</td>
-                            <td>{{user.ContactNumber}}</td>
                             <td><span class="directory-badge">{{user.Committee}}</span></td>
                             <td>
                                 <span class="directory-badge" ng-class="{'head-role': user.Position === 'Committee Head'}">
                                     {{user.Position}}
                                 </span>
                             </td>
-                            <td><span class="status-pill" ng-class="statusClassFunc(user.Status)">{{user.Status}}</span></td>
-                            <td>{{user.IsActive === 1 ? "Enabled" : "Disabled"}}</td>
+                            <td><span class="status-pill" ng-class="statusClassFunc(user.Status)">{{user.Status}}</span><small class="account-disabled-note" ng-show="user.IsActive !== 1">Account disabled</small></td>
                             <td>
                                 <div class="directory-actions">
                                     <button type="button" class="directory-button" title="View member" aria-label="View member" ng-click="viewMemberFunc(user)"><i class="material-icons">visibility</i></button>
@@ -89,7 +81,11 @@
 
         <form name="registrationForm" class="registration-form-surface" ng-submit="registrationFunc(registrationForm)" novalidate>
 
-            <p class="blue-text" ng-show="optionsLoading">Loading committees and positions...</p>
+            <p class="blue-text" ng-show="optionsLoading" role="status">Loading committees and positions...</p>
+            <p class="notice-panel" ng-show="!optionsLoading && !committeeList.length">
+                No registration choices available.
+                <button type="button" class="btn-flat" ng-click="loadRegistrationDataFunc()">Retry</button>
+            </p>
 
             <!-- member details -->
             <h5 class="form-section-title"><i class="material-icons">badge</i>Personal Information</h5>
@@ -101,7 +97,7 @@
                            ng-model="firstName"
                            ng-model-options="{ allowInvalid: true }"
                            ng-minlength="2" ng-maxlength="50"
-                           ng-pattern="/^[A-Za-z .'-]+$/" required />
+                           ng-pattern="namePattern" required />
                     <label for="first_name">First Name <span class="required-mark" aria-hidden="true">*</span></label>
                     <small class="char-count">{{(firstName || "").length}} / 50</small>
 
@@ -125,7 +121,7 @@
                            name="middleName" type="text" maxlength="50"
                            ng-model="middleName"
                            ng-model-options="{ allowInvalid: true }" ng-maxlength="50"
-                           ng-pattern="/^$|^[A-Za-z .'-]+$/" />
+                           ng-pattern="namePattern" />
                     <label for="middle_name">Middle Name (Optional)</label>
                     <small class="char-count">{{(middleName || "").length}} / 50</small>
 
@@ -141,7 +137,7 @@
                            ng-model="lastName"
                            ng-model-options="{ allowInvalid: true }"
                            ng-minlength="2" ng-maxlength="50"
-                           ng-pattern="/^[A-Za-z .'-]+$/" required />
+                           ng-pattern="namePattern" required />
                     <label for="last_name">Last Name <span class="required-mark" aria-hidden="true">*</span></label>
                     <small class="char-count">{{(lastName || "").length}} / 50</small>
 
@@ -252,7 +248,7 @@
                            ng-minlength="8" ng-maxlength="32"
                            ng-pattern="passwordPattern"
                            autocomplete="new-password" ng-required="!isEditing || !!password || !!confirmPassword" />
-                    <label for="password">Password <span class="required-mark" aria-hidden="true">*</span></label>
+                    <label for="password">{{isEditing ? "New Password (optional)" : "Password"}} <span ng-show="!isEditing" class="required-mark" aria-hidden="true">*</span></label>
                     <button type="button" class="password-toggle" ng-click="showPassword=!showPassword" ng-attr-aria-label="{{showPassword ? 'Hide password' : 'Show password'}}"><i class="material-icons" aria-hidden="true">{{showPassword ? "visibility_off" : "visibility"}}</i></button>
                     <small class="char-count">{{(password || "").length}} / 32</small>
 
@@ -278,7 +274,7 @@
                            ng-model-options="{ allowInvalid: true }"
                            ng-change="validatePasswordMatch(registrationForm)"
                            autocomplete="new-password" ng-required="!isEditing || !!password || !!confirmPassword" />
-                    <label for="confirm_password">Confirm Password <span class="required-mark" aria-hidden="true">*</span></label>
+                    <label for="confirm_password">Confirm Password <span ng-show="!isEditing" class="required-mark" aria-hidden="true">*</span></label>
                     <button type="button" class="password-toggle" ng-click="showConfirmPassword=!showConfirmPassword" ng-attr-aria-label="{{showConfirmPassword ? 'Hide password' : 'Show password'}}"><i class="material-icons" aria-hidden="true">{{showConfirmPassword ? "visibility_off" : "visibility"}}</i></button>
                     <small class="char-count">{{(confirmPassword || "").length}} / 32</small>
                     <small class="valid-message" ng-show="confirmPassword && password === confirmPassword && registrationForm.password.$valid">Passwords match.</small>
@@ -350,8 +346,8 @@
                 </div>
                 <div class="col s12 m6 select-field registration-select">
                     <label for="position">Role <span class="required-mark" aria-hidden="true">*</span></label>
-                    <select id="position" name="position" class="browser-default" ng-model="position" required>
-                        <option value="">Select a role</option>
+                    <select id="position" name="position" class="browser-default" ng-model="position" ng-disabled="!committee || optionsLoading" required>
+                        <option value="">{{committee ? "Select a role" : "Select a committee first"}}</option>
                         <option ng-repeat="item in positionList" value="{{item}}">
                             {{item}}
                         </option>

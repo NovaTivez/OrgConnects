@@ -36,11 +36,11 @@
                     <dl class="contact-info-list">
                         <div class="contact-info-row">
                             <i class="material-icons" aria-hidden="true">corporate_fare</i>
-                            <div><dt>Organization name</dt><dd>@(settings == null ? "Not set" : settings.organizationName)</dd></div>
+                            <div><dt>Organization name</dt><dd>@(settings == null || String.IsNullOrWhiteSpace(settings.organizationName) ? "Not available" : settings.organizationName)</dd></div>
                         </div>
                         <div class="contact-info-row">
                             <i class="material-icons" aria-hidden="true">person_outline</i>
-                            <div><dt>Contact person</dt><dd>@(settings == null ? "Not set" : settings.contactPerson)</dd></div>
+                            <div><dt>Contact person</dt><dd>@(settings == null || String.IsNullOrWhiteSpace(settings.contactPerson) ? "Not available" : settings.contactPerson)</dd></div>
                         </div>
                         <div class="contact-info-row">
                             <i class="material-icons" aria-hidden="true">mail_outline</i>
@@ -53,7 +53,7 @@
                                     }
                                     else
                                     {
-                                        <span>Not set</span>
+                                        <span>Not available</span>
                                     }
                                 </dd>
                             </div>
@@ -69,14 +69,14 @@
                                     }
                                     else
                                     {
-                                        <span>Not set</span>
+                                        <span>Not available</span>
                                     }
                                 </dd>
                             </div>
                         </div>
                         <div class="contact-info-row">
                             <i class="material-icons" aria-hidden="true">location_on</i>
-                            <div><dt>Office address</dt><dd>@(settings == null ? "Not set" : settings.officeAddress)</dd></div>
+                            <div><dt>Office address</dt><dd>@(settings == null || String.IsNullOrWhiteSpace(settings.officeAddress) ? "Not available" : settings.officeAddress)</dd></div>
                         </div>
                     </dl>
                 </article>
@@ -87,8 +87,8 @@
                         <div><h2>Office Information</h2><p>Campus visiting hours.</p></div>
                     </div>
                     <dl class="contact-office-grid">
-                        <div class="contact-info-row"><i class="material-icons" aria-hidden="true">date_range</i><div><dt>Office days</dt><dd>@(startDay == null || endDay == null ? "Not set" : startDay.dayName + " to " + endDay.dayName)</dd></div></div>
-                        <div class="contact-info-row"><i class="material-icons" aria-hidden="true">schedule</i><div><dt>Office hours</dt><dd>@(settings == null ? "Not set" : DateTime.Today.Add(settings.officeStartTime).ToString("h:mm tt") + " – " + DateTime.Today.Add(settings.officeEndTime).ToString("h:mm tt"))</dd></div></div>
+                        <div class="contact-info-row"><i class="material-icons" aria-hidden="true">date_range</i><div><dt>Office days</dt><dd>@(startDay == null || endDay == null ? "Not available" : startDay.dayName + " to " + endDay.dayName)</dd></div></div>
+                        <div class="contact-info-row"><i class="material-icons" aria-hidden="true">schedule</i><div><dt>Office hours</dt><dd>@(settings == null ? "Not available" : DateTime.Today.Add(settings.officeStartTime).ToString("h:mm tt") + " – " + DateTime.Today.Add(settings.officeEndTime).ToString("h:mm tt"))</dd></div></div>
                     </dl>
                     @if (settings != null && !String.IsNullOrWhiteSpace(settings.contactEmail))
                     {

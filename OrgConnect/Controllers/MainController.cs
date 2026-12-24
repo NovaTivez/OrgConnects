@@ -311,8 +311,8 @@ namespace OrgConnect.Controllers
             if (m == null) return "Enter member information.";
             if (!ValidText(m.FName, 50) || m.FName.Trim().Length < 2 ||
                 !ValidText(m.LName, 50) || m.LName.Trim().Length < 2 ||
-                !Regex.IsMatch(m.FName, @"^[A-Za-z .'-]+$") || !Regex.IsMatch(m.LName, @"^[A-Za-z .'-]+$") ||
-                (!String.IsNullOrEmpty(m.MName) && (m.MName.Length > 50 || !Regex.IsMatch(m.MName, @"^[A-Za-z .'-]+$"))))
+                !Regex.IsMatch(m.FName, @"^[\p{L}\p{M} .'-]+$") || !Regex.IsMatch(m.LName, @"^[\p{L}\p{M} .'-]+$") ||
+                (!String.IsNullOrEmpty(m.MName) && (m.MName.Length > 50 || !Regex.IsMatch(m.MName, @"^[\p{L}\p{M} .'-]+$"))))
                 return "Enter valid names (2–50 characters for first and last name).";
             if (!Regex.IsMatch(m.MemberID ?? "", @"^ORG-\d{4}$")) return "Use member ID format ORG-0001.";
             if (!Regex.IsMatch(m.Username ?? "", @"^[A-Za-z0-9._-]{4,20}$")) return "Use a valid 4–20 character username.";
@@ -605,6 +605,13 @@ namespace OrgConnect.Controllers
                 if (data != null && data.committeeName == "Executive Committee" &&
                     (committee.committeeName != data.committeeName || committee.isActive != 1))
                     return Error("The Executive Committee must remain active.");
+                if (data != null && data.isActive == 1 && committee.isActive != 1 &&
+                    (from m in db.tbl_members
+                     join a in db.tbl_committee_positions on m.committeePositionID equals a.committeePositionID
+                     join st in db.tbl_membership_status on m.membershipStatusID equals st.membershipStatusID
+                     where a.committeeID == data.committeeID && st.statusName == "Active"
+                     select m.memberID).Any())
+                    return Error("Reassign active members before deactivating this committee.");
                 if (data == null)
                 {
                     if (committee.committeeID != 0) return Error("Committee not found.");
@@ -672,6 +679,12 @@ namespace OrgConnect.Controllers
                     int id = CurrentUserID();
                     if (assignment.isActive != 1 && db.tbl_members.Any(x => x.userID == id && x.committeePositionID == data.committeePositionID))
                         return Error("You cannot disable your own assignment.");
+                    if (data.isActive == 1 && assignment.isActive != 1 &&
+                        (from m in db.tbl_members
+                         join st in db.tbl_membership_status on m.membershipStatusID equals st.membershipStatusID
+                         where m.committeePositionID == data.committeePositionID && st.statusName == "Active"
+                         select m.memberID).Any())
+                        return Error("Reassign active members before deactivating this assignment.");
                 }
                 else
                 {

@@ -4,7 +4,7 @@
     Layout = "~/Views/Shared/_MainLayout.cshtml";
 }
 <div hidden data-org-page="CMS">@Html.AntiForgeryToken()</div>
-<div class="container admin-page" ng-init="loadCMSFunc('@(ViewBag.CmsTab)')">
+<div class="container admin-page cms-page" ng-init="loadCMSFunc('@(ViewBag.CmsTab)')">
     <p ng-if="cmsLoading && !cms">Loading content...</p>
     <p role="alert" class="notice-panel" ng-if="cmsError">{{cmsError}} <button type="button" class="btn-flat" ng-click="loadCMSFunc()">Retry</button></p>
     <section class="website-content-editor" ng-if="cms && cmsTab==='pages'">
@@ -57,11 +57,17 @@
     <div ng-if="cms" ng-show="cmsTab==='announcements'">
         <div class="admin-card">
             <div class="directory-header"><h5>Announcements</h5><button type="button" class="site-button" ng-click="openCMSEditorFunc('announcementFormData')"><i class="material-icons">add</i>Add Announcement</button></div>
+            <div class="cms-filter">
+                <label for="announcementFilter">Publication status</label>
+                <select id="announcementFilter" class="browser-default" ng-model="announcementFilter.status" ng-change="filterAnnouncementsFunc()" ng-options="s.statusName for s in cms.AnnouncementStatuses">
+                    <option value="">All statuses</option>
+                </select>
+            </div>
             <div class="table-scroll">
-                <table class="org-datatable has-actions">
+                <table id="announcementTable" class="org-datatable has-actions">
                     <thead><tr><th scope="col">Title</th><th scope="col">Author</th><th scope="col">Status</th><th scope="col">Published</th><th scope="col">Action</th></tr></thead>
                     <tbody>
-                        <tr ng-repeat="a in cms.Announcements"><td class="table-name">{{a.title}}</td><td>{{a.Author}}</td><td><span class="status-pill" ng-class="statusClassFunc(a.statusName)">{{a.statusName}}</span></td><td>{{dateText(a.publishedAt)}}</td><td><button type="button" class="directory-button edit-button" ng-click="editCMSFunc('announcementFormData', a)"><i class="material-icons" aria-hidden="true">edit</i> Edit</button></td></tr>
+                        <tr ng-repeat="a in cms.Announcements"><td class="table-name">{{a.title}}</td><td>{{a.Author}}</td><td><span class="status-pill" ng-class="statusClassFunc(a.statusName)">{{a.statusName}}</span></td><td data-order="{{dateOrderFunc(a.publishedAt)}}">{{dateText(a.publishedAt)}}</td><td><button type="button" class="directory-button edit-button" ng-click="editCMSFunc('announcementFormData', a)"><i class="material-icons" aria-hidden="true">edit</i> Edit</button></td></tr>
                     </tbody>
                 </table>
             </div>
@@ -72,7 +78,12 @@
                 <label for="announcementTitle">Title</label><input id="announcementTitle" ng-model="announcementFormData.title" maxlength="50" required /><small class="char-count">{{(announcementFormData.title || '').length}} / 50</small>
                 <label for="announcementMessage">Message</label><textarea id="announcementMessage" ng-model="announcementFormData.message" maxlength="255" required class="admin-textarea"></textarea><small class="char-count">{{(announcementFormData.message || '').length}} / 255</small>
                 <label for="announcementStatus">Publication status</label><select id="announcementStatus" class="browser-default" ng-model="announcementFormData.announcementStatusID" ng-options="s.announcementStatusID as s.statusName for s in cms.AnnouncementStatuses" required></select>
-                <div class="admin-actions"><button class="btn primary-button" ng-disabled="announcementForm.$invalid || cmsSaving">Save</button><button type="button" class="btn-flat" ng-click="closeCMSEditorFunc()">Cancel</button></div>
+                <div class="announcement-preview">
+                    <h6>Announcement preview</h6>
+                    <strong>{{announcementFormData.title || 'Announcement title'}}</strong>
+                    <p>{{announcementFormData.message || 'Your message will appear here.'}}</p>
+                </div>
+                <div class="admin-actions"><button class="btn primary-button" ng-disabled="announcementForm.$invalid || cmsSaving">{{announcementSaveLabelFunc()}}</button><button type="button" class="btn-flat" ng-click="closeCMSEditorFunc()">Cancel</button></div>
             </form>
         </div>
     </div>
@@ -114,7 +125,7 @@
             </form>
         </div>
         <div class="admin-card" ng-show="committeeTab==='assignments'">
-            <div class="directory-header"><h5>Committee-position assignments</h5><button type="button" class="site-button" ng-click="openCMSEditorFunc('assignmentFormData')"><i class="material-icons">add</i>Add Assignment</button></div>
+            <div class="directory-header"><div><h5>Committee-position assignments</h5><p class="admin-section-note">Manage available roles within each committee and their access.</p></div><button type="button" class="site-button" ng-click="openCMSEditorFunc('assignmentFormData')"><i class="material-icons">add</i>Add Assignment</button></div>
             <div class="table-scroll">
                 <table class="org-datatable has-actions">
                     <thead><tr><th scope="col">Committee</th><th scope="col">Position</th><th scope="col">Admin access</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
@@ -136,28 +147,36 @@
     </div>
     <div ng-if="cms" ng-show="cmsTab==='settings'" class="admin-card">
         <h5>Organization settings</h5>
-        <form name="settingsForm" ng-submit="saveCMSFunc('Settings', settingsFormData)">
-            <div class="settings-grid">
-                <div><label>Organization name</label><input ng-model="settingsFormData.organizationName" maxlength="50" required /><small class="char-count">{{(settingsFormData.organizationName || '').length}} / 50</small></div>
-                <div><label>Contact person</label><input ng-model="settingsFormData.contactPerson" maxlength="100" required /><small class="char-count">{{(settingsFormData.contactPerson || '').length}} / 100</small></div>
-                <div><label>Contact email</label><input type="email" ng-model="settingsFormData.contactEmail" maxlength="50" required /><small class="char-count">{{(settingsFormData.contactEmail || '').length}} / 50</small></div>
-                <div><label>Contact number</label><input type="tel" ng-model="settingsFormData.contactNumber" maxlength="11" ng-pattern="/^09\d{9}$/" required /><small class="char-count">{{(settingsFormData.contactNumber || '').length}} / 11</small></div>
-                <div class="wide"><label>Office address</label><input ng-model="settingsFormData.officeAddress" maxlength="100" required /><small class="char-count">{{(settingsFormData.officeAddress || '').length}} / 100</small></div>
-                <div><label>Office start day</label><select class="browser-default" ng-model="settingsFormData.officeStartDay" ng-options="d.dayID as d.dayName for d in cms.Days" required></select></div>
-                <div><label>Office end day</label><select class="browser-default" ng-model="settingsFormData.officeEndDay" ng-options="d.dayID as d.dayName for d in cms.Days" required></select></div>
-                <div><label>Office start time (HH:mm)</label><input ng-model="settingsFormData.StartTime" placeholder="08:00" maxlength="5" ng-pattern="/^([01][0-9]|2[0-3]):[0-5][0-9]$/" required /></div>
-                <div><label>Office end time (HH:mm)</label><input ng-model="settingsFormData.EndTime" placeholder="17:00" maxlength="5" ng-pattern="/^([01][0-9]|2[0-3]):[0-5][0-9]$/" required /></div>
+        <form class="organization-settings-form" name="settingsForm" ng-submit="saveCMSFunc('Settings', settingsFormData)">
+            <div class="settings-section">
+                <h6><i class="material-icons" aria-hidden="true">business</i> Organization contact information</h6>
+                <div class="settings-grid">
+                    <div><label for="settingsorganizationName">Organization name</label><input id="settingsorganizationName" ng-model="settingsFormData.organizationName" maxlength="50" required /><small class="char-count">{{(settingsFormData.organizationName || '').length}} / 50</small></div>
+                    <div><label for="settingscontactPerson">Contact person</label><input id="settingscontactPerson" ng-model="settingsFormData.contactPerson" maxlength="100" required /><small class="char-count">{{(settingsFormData.contactPerson || '').length}} / 100</small></div>
+                    <div><label for="settingscontactEmail">Contact email</label><input id="settingscontactEmail" type="email" ng-model="settingsFormData.contactEmail" maxlength="50" required /><small class="char-count">{{(settingsFormData.contactEmail || '').length}} / 50</small></div>
+                    <div><label for="settingscontactNumber">Contact number</label><input id="settingscontactNumber" type="tel" ng-model="settingsFormData.contactNumber" maxlength="11" ng-pattern="/^09\d{9}$/" required /><small class="char-count">{{(settingsFormData.contactNumber || '').length}} / 11</small></div>
+                    <div class="wide"><label for="settingsofficeAddress">Office address</label><input id="settingsofficeAddress" ng-model="settingsFormData.officeAddress" maxlength="100" required /><small class="char-count">{{(settingsFormData.officeAddress || '').length}} / 100</small></div>
+                </div>
+            </div>
+            <div class="settings-section">
+                <h6><i class="material-icons" aria-hidden="true">schedule</i> Office schedule</h6>
+                <div class="settings-grid">
+                    <div><label for="settingsofficeStartDay">Office start day</label><select id="settingsofficeStartDay" class="browser-default" ng-model="settingsFormData.officeStartDay" ng-options="d.dayID as d.dayName for d in cms.Days" required></select></div>
+                    <div><label for="settingsofficeEndDay">Office end day</label><select id="settingsofficeEndDay" class="browser-default" ng-model="settingsFormData.officeEndDay" ng-options="d.dayID as d.dayName for d in cms.Days" required></select></div>
+                    <div><label for="settingsStartTime">Office start time</label><input id="settingsStartTime" type="time" step="60" ng-model="settingsTime.start" ng-change="changeSettingsTimeFunc('StartTime', settingsTime.start)" required /></div>
+                    <div><label for="settingsEndTime">Office end time</label><input id="settingsEndTime" type="time" step="60" ng-model="settingsTime.end" ng-change="changeSettingsTimeFunc('EndTime', settingsTime.end)" required /></div>
+                </div>
             </div>
             <div class="admin-actions"><button class="btn primary-button" ng-disabled="settingsForm.$invalid || cmsSaving">Save</button><button type="button" class="btn-flat" ng-click="loadCMSFunc()">Cancel</button></div>
         </form>
     </div>
     <div ng-if="cms" ng-show="cmsTab==='logs'" class="admin-card">
-        <div class="directory-header"><h5>Activity logs</h5></div>
+        <div class="directory-header"><div><h5>Activity logs</h5><p class="admin-section-note">Showing the latest 100 recorded administrative activities.</p></div></div>
         <div class="table-scroll">
             <table class="org-datatable">
-                <thead><tr><th scope="col">User</th><th scope="col">Action</th><th scope="col">Date</th></tr></thead>
+                <thead><tr><th scope="col">User</th><th scope="col">Action</th><th scope="col">Date and time</th></tr></thead>
                 <tbody>
-                    <tr ng-repeat="l in cms.Logs"><td class="table-name">{{l.username}}</td><td class="table-description">{{l.actionDescription}}</td><td>{{dateText(l.createdAt)}}</td></tr>
+                    <tr ng-repeat="l in cms.Logs"><td class="table-name">{{l.username}}</td><td class="table-description">{{l.actionDescription}}</td><td data-order="{{dateOrderFunc(l.createdAt)}}">{{dateTimeText(l.createdAt)}}</td></tr>
                 </tbody>
             </table>
         </div>

@@ -9,11 +9,14 @@
     <div class="dashboard-overview"><div><h1>Organization overview</h1><p>Monitor membership and organization activity.</p></div><button type="button" class="site-button" ng-click="navigateFunc('Members')"><i class="material-icons">groups</i> Manage members</button></div>
     <div class="summary-grid">
         <div class="admin-card"><i class="material-icons metric-icon">groups</i><span>Total Members</span><strong>{{dashboard ? dashboard.Cards.TotalMembers : '—'}}</strong></div>
-        <div class="admin-card"><i class="material-icons metric-icon green-icon">verified_user</i><span>Active Members</span><strong>{{dashboard ? dashboard.Cards.ActiveMembers : '—'}}</strong></div>
+        <div class="admin-card"><i class="material-icons metric-icon green-icon">verified_user</i><span>Active Memberships</span><strong>{{dashboard ? dashboard.Cards.ActiveMembers : '—'}}</strong></div>
         <div class="admin-card"><i class="material-icons metric-icon">account_tree</i><span>Total Committees</span><strong>{{dashboard ? dashboard.Cards.TotalCommittees : '—'}}</strong></div>
-        <div class="admin-card"><i class="material-icons metric-icon">badge</i><span>Total Positions</span><strong>{{dashboard ? dashboard.Cards.TotalPositions : '—'}}</strong></div>
         <div class="admin-card"><i class="material-icons metric-icon">campaign</i><span>Published Announcements</span><strong>{{dashboard ? dashboard.Cards.Published : '—'}}</strong></div>
-        <div class="admin-card"><i class="material-icons metric-icon yellow-icon">edit_note</i><span>Draft Announcements</span><strong>{{dashboard ? dashboard.Cards.Draft : '—'}}</strong></div>
+    </div>
+    <div class="dashboard-meta" ng-show="dashboard">
+        <span><i class="material-icons" aria-hidden="true">badge</i> {{dashboard.Cards.TotalPositions}} defined positions</span>
+        <span><i class="material-icons" aria-hidden="true">edit_note</i> {{dashboard.Cards.Draft}} draft announcements</span>
+        <span class="metric-note">Active memberships count the membership status, not account access.</span>
     </div>
     <div class="dashboard-heading analytics-heading">
         <h2>Analytics</h2>
@@ -25,7 +28,7 @@
     </div>
     <div class="chart-grid membership-charts" ng-show="analyticsTab==='membership'">
         <div class="admin-card">
-            <h5>Committee membership</h5><p class="chart-caption">Total and active members by committee</p>
+            <h5>Committee membership</h5><p class="chart-caption">Total and active memberships by committee</p>
             <p class="chart-empty" ng-if="dashboard && !dashboard.Cards.TotalMembers">No member records yet.</p>
             <div class="chart-box committee-chart" ng-style="{height: committeeChartHeightFunc()}" ng-show="dashboard && dashboard.Cards.TotalMembers"><canvas id="committeeChart"></canvas></div>
         </div>

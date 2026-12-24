@@ -26,10 +26,8 @@
         </article>
         <div class="profile-columns">
             <article class="site-card">
-                <h2>Account &amp; Contact Information</h2>
+                <h2><i class="material-icons" aria-hidden="true">person_outline</i> Account &amp; Contact Information</h2>
                 <dl class="profile-grid">
-                    <dt>Member ID</dt>
-                    <dd>@Model.MemberID</dd>
                     <dt>Username</dt>
                     <dd>@Model.Username</dd>
                     <dt>Email</dt>
@@ -39,15 +37,15 @@
                 </dl>
             </article>
             <article class="site-card">
-                <h2>Organization Details</h2>
+                <h2><i class="material-icons" aria-hidden="true">verified_user</i> Membership &amp; Support</h2>
                 <dl class="profile-grid">
-                    <dt>Committee</dt>
-                    <dd>@Model.Committee</dd>
-                    <dt>Position</dt>
-                    <dd>@Model.Position</dd>
-                    <dt>Membership status</dt>
-                    <dd><span class="status-pill @statusClass">@Model.Status</span></dd>
+                    <dt>Account access</dt>
+                    <dd>@(Model.IsActive == 1 ? "Enabled" : "Disabled")</dd>
                 </dl>
+                <div class="profile-help">
+                    <p>Need to correct your registered details or request a change to your assignment?</p>
+                    <a href="" class="site-button outline-button" ng-click="navigateFunc('ContactPage')"><i class="material-icons" aria-hidden="true">mail_outline</i> Contact administrator</a>
+                </div>
             </article>
         </div>
     </div>

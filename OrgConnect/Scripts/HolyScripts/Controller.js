@@ -140,18 +140,41 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
             status === "Draft" || status === "Pending" ? "waiting-status" : "other-status";
     };
     $scope.viewMemberFunc = function (user) {
+        var details = document.createElement("dl");
+        details.className = "member-detail-list";
+        var fields = [
+            ["Member ID", user.MemberID], ["Username", user.Username],
+            ["Email", user.Email], ["Contact number", user.ContactNumber],
+            ["Committee", user.Committee], ["Position", user.Position],
+            ["Membership status", user.Status], ["Account access", user.IsActive === 1 ? "Enabled" : "Disabled"]
+        ];
+        angular.forEach(fields, function (field) {
+            var label = document.createElement("dt");
+            var value = document.createElement("dd");
+            label.textContent = field[0];
+            value.textContent = field[1] || "—";
+            details.appendChild(label);
+            details.appendChild(value);
+        });
         Swal.fire({
-            title: user.FName + " " + user.LName, text: user.MemberID + " | " + user.Username + " | " +
-                user.Email + " | " + user.ContactNumber + " | " + user.Committee + " | " + user.Position + " | " + user.Status,
-            icon: "info"
+            titleText: user.FName + " " + user.LName,
+            html: details,
+            confirmButtonText: "Close",
+            confirmButtonColor: "#0a4caf"
         });
     };
     $scope.filterMembersFunc = function () {
         var table = document.getElementById("memberTable");
         if (!table || typeof DataTable === "undefined" || !DataTable.isDataTable(table)) return;
         var dataTable = new DataTable(table, { retrieve: true });
-        dataTable.column(5).search($scope.committeeFilter || "", { exact: true });
-        dataTable.column(7).search($scope.statusFilter || "", { exact: true }).draw();
+        dataTable.column(2).search($scope.committeeFilter || "", { exact: true });
+        dataTable.column(4).search($scope.statusFilter || "", { exact: true }).draw();
+    };
+    $scope.filterAnnouncementsFunc = function () {
+        var table = document.getElementById("announcementTable");
+        if (!table || typeof DataTable === "undefined" || !DataTable.isDataTable(table)) return;
+        new DataTable(table, { retrieve: true }).column(2)
+            .search($scope.announcementFilter.status || "", { exact: true }).draw();
     };
 
     // Load data
@@ -177,7 +200,7 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
             });
         }, function () {
             $scope.optionsLoading = false;
-            $scope.SweetAlertError("Could not load committees and roles.");
+            $scope.SweetAlertError("Could not load committees and roles. Please retry.");
         });
     };
 
@@ -201,6 +224,9 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
             $scope.SweetAlertError("Could not load members.");
         });
     };
+
+    // Unicode letters allow names such as Muñoz and José.
+    $scope.namePattern = /^[\p{L}\p{M} .'-]+$/u;
 
     $scope.emailPattern = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
 
@@ -461,7 +487,15 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
             $scope.isSaving = false;
             if (!$scope.adminMode && returnedData.data.Success) {
                 $scope.clearRegistrationFunc(registrationForm);
-                $scope.SweetAlertSuccess("Registration completed. You can now log in.");
+                Swal.fire({
+                    title: "Registration completed",
+                    text: "Your account is ready. You can now sign in.",
+                    icon: "success",
+                    confirmButtonText: "Go to Login",
+                    confirmButtonColor: "#0a4caf"
+                }).then(function (result) {
+                    if (result.isConfirmed) $scope.navigateFunc("LoginPage");
+                });
                 return;
             }
             if (!angular.isArray(returnedData.data)) {
@@ -611,9 +645,10 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
 
     $scope.loginFunc = function (loginForm) {
         $scope.loginSubmitted = true;
+        $scope.loginError = "";
 
         if (loginForm.$invalid) {
-            $scope.SweetAlertError("Please enter a valid username and password.");
+            $scope.loginError = "Please enter a valid username and password.";
             return;
         }
 
@@ -624,11 +659,11 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
                 window.location.href = returnedData.data.Redirect;
             } else {
                 $scope.loginSaving = false;
-                $scope.SweetAlertError("Login did not return a destination. Refresh and try again.");
+                $scope.loginError = "Login did not return a destination. Refresh and try again.";
             }
         }, function (error) {
             $scope.loginSaving = false;
-            $scope.SweetAlertError(error.data && error.data.Message || "Login failed.");
+            $scope.loginError = error.data && error.data.Message || "Login failed. Please try again.";
         });
     };
 
@@ -637,6 +672,7 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
         $scope.loginPassword = "";
         $scope.showLoginPassword = false;
         $scope.loginSubmitted = false;
+        $scope.loginError = "";
 
         if (loginForm) {
             loginForm.$setPristine();
@@ -688,6 +724,20 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
         }
     };
 
+    $scope.announcementFilter = { status: "" };
+    // Keep the server's HH:mm strings; the time inputs use local Date values.
+    $scope.settingsTime = {};
+    $scope.toTimeInputFunc = function (value) {
+        if (!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(value || "")) return null;
+        var parts = value.split(":");
+        return new Date(2000, 0, 1, Number(parts[0]), Number(parts[1]), 0);
+    };
+    $scope.changeSettingsTimeFunc = function (field, value) {
+        if (field !== "StartTime" && field !== "EndTime") return;
+        $scope.settingsFormData[field] = value instanceof Date && !isNaN(value.getTime())
+            ? ("0" + value.getHours()).slice(-2) + ":" + ("0" + value.getMinutes()).slice(-2)
+            : "";
+    };
     $scope.cmsTab = "pages";
     $scope.committeeTab = "committees";
     $scope.changeCommitteeTabFunc = function (tab) {
@@ -713,9 +763,14 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
             $scope.cmsEditor = "";
             destroyTables();
             $scope.cms = returnedData.data;
+            $scope.announcementFilter.status = "";
             initTables();
             $scope.selectPageFunc();
             $scope.settingsFormData = angular.copy($scope.cms.Settings || { officeStartDay: 1, officeEndDay: 5, StartTime: "08:00", EndTime: "17:00" });
+            $scope.settingsTime = {
+                start: $scope.toTimeInputFunc($scope.settingsFormData.StartTime),
+                end: $scope.toTimeInputFunc($scope.settingsFormData.EndTime)
+            };
             $scope.newAnnouncementFunc();
             $scope.committeeFormData = { isActive: 1 };
             $scope.positionFormData = {};
@@ -809,6 +864,21 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
     };
     $scope.dateText = function (value) {
         return value ? new Date($scope.dateOrderFunc(value)).toLocaleDateString("en-PH") : "—";
+    };
+    $scope.dateTimeText = function (value) {
+        return value ? new Date($scope.dateOrderFunc(value)).toLocaleString("en-PH", {
+            year: "numeric", month: "short", day: "numeric",
+            hour: "numeric", minute: "2-digit", hour12: true
+        }) : "—";
+    };
+    $scope.announcementSaveLabelFunc = function () {
+        var selected = $scope.cms && $scope.announcementFormData && $scope.cms.AnnouncementStatuses.find(function (item) {
+            return item.announcementStatusID === $scope.announcementFormData.announcementStatusID;
+        });
+        if ($scope.cmsSaving) return "Saving...";
+        if (selected && selected.statusName === "Published") return "Publish announcement";
+        if (selected && selected.statusName === "Archived") return "Archive announcement";
+        return "Save draft";
     };
 
     $scope.dashboardYear = new Date().getFullYear();

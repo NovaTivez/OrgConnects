@@ -6,7 +6,7 @@
 }
 <div hidden data-org-page="AnnouncementsPage">@Html.AntiForgeryToken()</div>
 
-<section class="site-intro">
+<section class="site-intro announcements-intro">
     <div class="site-width">
         <h1>Announcements</h1>
         <p>Stay informed about official organization updates, activities and important notices.</p>
@@ -17,9 +17,12 @@
         @if (Model.Any())
         {
             <div class="announcement-grid">
+                @{ bool first = true; }
                 @foreach (var item in Model)
                 {
-                    <article class="site-card announcement-card">
+                    <article class="site-card announcement-card @(first ? "featured-announcement" : "")">
+                        @if (first)
+                        {<span class="announcement-latest">Latest announcement</span>}
                         <small>
                             <i class="material-icons" aria-hidden="true">calendar_today</i>
                             @(item.publishedAt.HasValue ? item.publishedAt.Value.ToString("MMMM d, yyyy") : "Published")
@@ -27,6 +30,7 @@
                         <h3>@item.title</h3>
                         <p>@item.message</p>
                     </article>
+                    first = false;
                 }
             </div>
         }

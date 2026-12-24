@@ -14,14 +14,15 @@
             <h1>@ViewBag.WelcomeMessage</h1>
             <p class="site-lead">@ViewBag.WelcomeContent</p>
             <div class="site-actions">
-                <a class="site-button gold-button" href="" ng-click="navigateFunc('RegistrationPage')">Register Now <i class="material-icons">arrow_forward</i></a>
+                <a class="site-button gold-button" href="" ng-show="!layoutData.IsLoggedIn" ng-click="navigateFunc('RegistrationPage')">Register Now <i class="material-icons">arrow_forward</i></a>
+                <a class="site-button gold-button" href="" ng-show="layoutData.IsLoggedIn" ng-click="navigateFunc(layoutData.IsAdmin ? 'Dashboard' : 'Profile')">{{layoutData.IsAdmin ? 'Admin Dashboard' : 'My Profile'}} <i class="material-icons">arrow_forward</i></a>
                 <a class="site-button hero-secondary" href="" ng-click="navigateFunc('AboutPage')">Learn More</a>
             </div>
         </div>
         <button type="button" class="hero-scroll" ng-click="scrollToSectionFunc('member-features')"><i class="material-icons">keyboard_arrow_down</i> Explore OrgConnect</button>
     </div>
 </section>
-<section class="site-section pale-section" id="member-features">
+<section class="site-section pale-section home-features" id="member-features">
     <div class="site-width">
         <h2>Everything members need in one place</h2>
         <p>Stay connected to the people and activities that make up your organization.</p>
@@ -32,7 +33,7 @@
         </div>
     </div>
 </section>
-<section class="site-section" id="announcements">
+<section class="site-section home-announcements" id="announcements">
     <div class="site-width">
         <div class="announcement-heading">
             <h2>Latest announcements</h2>
@@ -51,13 +52,18 @@
         { <div class="site-card empty-state"><i class="material-icons">notifications_none</i><h3>No published announcements yet</h3><p>Check back for organization updates.</p></div>}
     </div>
 </section>
-<section class="site-section pale-section">
+<section class="site-section pale-section home-community">
     <div class="site-width split-layout">
-        <img class="site-photo" src="@Url.Content("~/Content/Images/student-meeting.png")" alt="Students working together at a table" />
+        <img class="site-photo" src="@Url.Content("~/Content/Images/student-meeting.png")" alt="Students working together at a table" loading="lazy" />
         <div>
             <h2>Less paperwork. More time for campus life.</h2><p>OrgConnect brings membership records and official information together so student organizations can stay organized.</p>
             <ul class="site-checklist"><li><i class="material-icons">check_circle</i>Simple online registration</li><li><i class="material-icons">check_circle</i>Clear committee and role assignments</li><li><i class="material-icons">check_circle</i>Published announcements in one place</li></ul>
         </div>
     </div>
 </section>
-<section class="site-cta"><div class="site-width"><div><h2>Ready to join the organization?</h2><p>Create your member account and stay connected.</p></div><a class="site-button gold-button" href="" ng-click="navigateFunc('RegistrationPage')">Register Now <i class="material-icons">arrow_forward</i></a></div></section>
+<section class="site-cta">
+    <div class="site-width">
+        <div><h2>{{layoutData.IsLoggedIn ? "Stay connected with your organization" : "Ready to join the organization?"}}</h2><p>{{layoutData.IsLoggedIn ? "Access your account and stay up to date." : "Create your member account and stay connected."}}</p></div><a class="site-button gold-button" href="" ng-show="!layoutData.IsLoggedIn" ng-click="navigateFunc('RegistrationPage')">Register Now <i class="material-icons">arrow_forward</i></a>
+        <a class="site-button gold-button" href="" ng-show="layoutData.IsLoggedIn" ng-click="navigateFunc(layoutData.IsAdmin ? 'Dashboard' : 'Profile')">{{layoutData.IsAdmin ? 'Admin Dashboard' : 'My Profile'}} <i class="material-icons">arrow_forward</i></a>
+    </div>
+</section>

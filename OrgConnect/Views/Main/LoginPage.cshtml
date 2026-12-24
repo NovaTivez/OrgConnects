@@ -13,9 +13,10 @@
         <div class="login-fields">
             <div class="login-heading"><h1>Welcome back</h1><p>Enter your username and password to continue.</p></div>
             <form name="loginForm" ng-submit="loginFunc(loginForm)" novalidate>
+                <p class="login-error" role="alert" ng-show="loginError"><i class="material-icons" aria-hidden="true">error_outline</i>{{loginError}}</p>
                 <div class="input-field login-input">
                     <i class="material-icons prefix">person_outline</i>
-                    <input id="login_username" name="loginUsername" type="text" autocomplete="username" placeholder="Enter your username" maxlength="20"
+                    <input id="login_username" name="loginUsername" type="text" autocomplete="username" autofocus placeholder="Enter your username" maxlength="20"
                            ng-model="loginUsername" ng-model-options="{allowInvalid:true}" ng-minlength="4" ng-maxlength="20" required />
                     <label for="login_username">Username <span class="required-mark">*</span></label><small class="char-count">{{(loginUsername || "").length}} / 20</small>
                     <span class="validation-message"
@@ -43,7 +44,7 @@
                     </button>
 
                     <button type="button" class="login-clear-button"
-                            ng-click="clearLoginFunc(loginForm)">
+                            ng-click="clearLoginFunc(loginForm)" ng-disabled="loginSaving">
                         <i class="material-icons">refresh</i>
                         <span>Clear fields</span>
                     </button>
@@ -53,6 +54,7 @@
                     <span>Not registered yet?</span>
                     <a href="" ng-click="navigateFunc('RegistrationPage')">Register here</a>
                 </div>
+                <p class="login-help">Having trouble signing in? <a href="" ng-click="navigateFunc('ContactPage')">Contact us</a>.</p>
             </form>
         </div>
     </div>
