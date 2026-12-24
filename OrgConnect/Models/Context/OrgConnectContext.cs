@@ -29,6 +29,9 @@ namespace OrgConnect.Models.Context
         public virtual DbSet<TblOrganizationSettingsModel> tbl_organization_settings { get; set; }
         public virtual DbSet<TblDashboardChartsModel> tbl_dashboard_charts { get; set; }
 
+        public virtual DbSet<TblOfficeDaysModel> tbl_office_days { get; set; }
+        public virtual DbSet<TblActivityLogsModel> tbl_activity_logs { get; set; }
+
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
             modelBuilder.Configurations.Add(new TblUsersMap());
@@ -42,7 +45,8 @@ namespace OrgConnect.Models.Context
             modelBuilder.Configurations.Add(new TblAnnouncementsMap());
             modelBuilder.Configurations.Add(new TblOrganizationSettingsMap());
             modelBuilder.Configurations.Add(new TblDashboardChartsMap());
-
+            modelBuilder.Configurations.Add(new TblOfficeDaysMap());
+            modelBuilder.Configurations.Add(new TblActivityLogsMap());
             base.OnModelCreating(modelBuilder);
         }
     }

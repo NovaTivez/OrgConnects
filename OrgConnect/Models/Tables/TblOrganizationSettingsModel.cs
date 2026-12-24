@@ -13,10 +13,12 @@ namespace OrgConnect.Models.Tables
         public string contactEmail { get; set; }
         public string contactNumber { get; set; }
         public string officeAddress { get; set; }
-        public string officeDays { get; set; }
-        public string officeHours { get; set; }
+        public int officeStartDay { get; set; }
+        public int officeEndDay { get; set; }
+        public TimeSpan officeStartTime { get; set; }
+        public TimeSpan officeEndTime { get; set; }
         public int updatedBy { get; set; }
-        public DateTime? createdAt { get; set; }
-        public DateTime? updatedAt { get; set; }
+        public DateTime createdAt { get; set; }
+        public DateTime updatedAt { get; set; }
     }
 }

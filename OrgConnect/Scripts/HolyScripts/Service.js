@@ -1,56 +1,70 @@
-﻿app.service("OrgConnectService", function ($http, $httpParamSerializerJQLike) {
+﻿app.service("OrgConnectService", function ($http) {
+    var token = document.querySelector('input[name="__RequestVerificationToken"]');
+    $http.defaults.headers.post.RequestVerificationToken = token ? token.value : "";
+
+
     this.GetMembersFunc = function () {
         return $http.get("/Main/GetMembers");
     };
 
-    this.CheckDatabaseFunc = function () {
-        return $http.get("/Main/CheckDatabase");
-    };
-
-    this.GetRegistrationDataFunc = function () {
-        return $http.get("/Main/GetRegistrationData");
+    this.GetRegistrationDataFunc = function (adminMode) {
+        return $http.get("/Main/GetRegistrationData", { params: { adminMode: adminMode } });
     };
 
     this.CreateMemberFunc = function (userData) {
-        var token = document.querySelector('input[name="__RequestVerificationToken"]');
-        var requestData = angular.extend({}, userData, {
-            __RequestVerificationToken: token ? token.value : ""
-        });
-
         var response = $http({
             method: "post",
             url: "/Main/CreateMember",
-            data: $httpParamSerializerJQLike(requestData),
-            headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" }
+            data: userData
         });
         return response;
     };
-    this.UpdateMemberFunc = function (userData) {
-        var token = document.querySelector('input[name="__RequestVerificationToken"]');
-        var requestData = angular.extend({}, userData, {
-            __RequestVerificationToken: token ? token.value : ""
-        });
 
+    this.UpdateMemberFunc = function (userData) {
         var response = $http({
             method: "post",
             url: "/Main/UpdateMember",
-            data: $httpParamSerializerJQLike(requestData),
-            headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" }
+            data: userData
         });
         return response;
     };
-    this.RemoveMemberFunc = function (memberID) {
-        var token = document.querySelector('input[name="__RequestVerificationToken"]');
-        var requestData = angular.extend({}, { memberID: memberID }, {
-            __RequestVerificationToken: token ? token.value : ""
-        });
 
+    this.RemoveMemberFunc = function (memberID) {
         var response = $http({
             method: "post",
             url: "/Main/RemoveMember",
-            data: $httpParamSerializerJQLike(requestData),
-            headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" }
+            params: {
+                memberID: memberID
+            }
         });
         return response;
+    };
+
+    this.LoginFunc = function (username, password) {
+        return $http.post("/Main/Login", { username: username, password: password });
+    };
+    this.GetCMSDataFunc = function () {
+        return $http.get("/Main/GetCMSData");
+    };
+    this.GetDashboardDataFunc = function (year) {
+        return $http.get("/Main/GetDashboardData", { params: { year: year } });
+    };
+    this.SavePageFunc = function (data) {
+        return $http.post("/Main/SavePage", data);
+    };
+    this.SaveAnnouncementFunc = function (data) {
+        return $http.post("/Main/SaveAnnouncement", data);
+    };
+    this.SaveCommitteeFunc = function (data) {
+        return $http.post("/Main/SaveCommittee", data);
+    };
+    this.SavePositionFunc = function (data) {
+        return $http.post("/Main/SavePosition", data);
+    };
+    this.SaveAssignmentFunc = function (data) {
+        return $http.post("/Main/SaveAssignment", data);
+    };
+    this.SaveSettingsFunc = function (data) {
+        return $http.post("/Main/SaveSettings", data);
     };
 });

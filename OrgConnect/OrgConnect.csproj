@@ -150,6 +150,7 @@
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Models\Context\OrgConnectContext.cs" />
+    <Compile Include="Models\Maps\TblActivityLogsMap.cs" />
     <Compile Include="Models\Maps\TblAnnouncementsMap.cs" />
     <Compile Include="Models\Maps\TblAnnouncementStatusMap.cs" />
     <Compile Include="Models\Maps\TblCommitteePositionsMap.cs" />
@@ -158,9 +159,11 @@
     <Compile Include="Models\Maps\TblDashboardChartsMap.cs" />
     <Compile Include="Models\Maps\TblMembershipStatusMap.cs" />
     <Compile Include="Models\Maps\TblMembersMap.cs" />
+    <Compile Include="Models\Maps\TblOfficeDaysMap.cs" />
     <Compile Include="Models\Maps\TblOrganizationSettingsMap.cs" />
     <Compile Include="Models\Maps\TblPositionsMap.cs" />
     <Compile Include="Models\Maps\TblUsersMap.cs" />
+    <Compile Include="Models\Tables\TblActivityLogsModel.cs" />
     <Compile Include="Models\Tables\TblAnnouncementsModel.cs" />
     <Compile Include="Models\Tables\TblAnnouncementStatusModel.cs" />
     <Compile Include="Models\Tables\TblCommitteePositionsModel.cs" />
@@ -169,6 +172,7 @@
     <Compile Include="Models\Tables\TblDashboardChartsModel.cs" />
     <Compile Include="Models\Tables\TblMembershipsStatusModel.cs" />
     <Compile Include="Models\Tables\TblMembersModel.cs" />
+    <Compile Include="Models\Tables\TblOfficeDaysModel.cs" />
     <Compile Include="Models\Tables\TblOrganizationSettingsModel.cs" />
     <Compile Include="Models\Tables\TblPositionsModel.cs" />
     <Compile Include="Models\Tables\TblUsersModel.cs" />
@@ -192,6 +196,9 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
+    <Content Include="Content\Images\campus-members.png" />
+    <Content Include="Content\Images\organization-team.png" />
+    <Content Include="Content\Images\student-meeting.png" />
     <Content Include="Content\OrgConnect.css" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
@@ -228,6 +235,12 @@
     <Content Include="Scripts\bootstrap.esm.min.js" />
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
+    <Content Include="Scripts\chart.js" />
+    <Content Include="Scripts\chart.min.js" />
+    <Content Include="Scripts\dataTables.js" />
+    <Content Include="Scripts\dataTables.min.js" />
+    <Content Include="Scripts\dataTables.min.mjs" />
+    <Content Include="Scripts\dataTables.mjs" />
     <Content Include="Scripts\errors.json" />
     <Content Include="Scripts\angular.min.js.map" />
     <Content Include="Scripts\angular-touch.min.js.map" />
@@ -1023,6 +1036,9 @@
     <Content Include="Views\Main\AboutPage.cshtml" />
     <Content Include="Views\Main\ContactPage.cshtml" />
     <Content Include="Views\Shared\_MainLayout.cshtml" />
+    <Content Include="Views\Main\CMS.cshtml" />
+    <Content Include="Views\Main\Dashboard.cshtml" />
+    <Content Include="Views\Main\Profile.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

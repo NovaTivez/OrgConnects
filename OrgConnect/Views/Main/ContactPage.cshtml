@@ -1,46 +1,44 @@
-﻿@{
+﻿@using System.Linq
+@using System.Collections.Generic
+@{
     ViewBag.Title = "Contact";
     Layout = "~/Views/Shared/_MainLayout.cshtml";
+    var settings = ViewBag.Settings as OrgConnect.Models.Tables.TblOrganizationSettingsModel;
+    var days = (IEnumerable<OrgConnect.Models.Tables.TblOfficeDaysModel>)ViewBag.Days;
+    var startDay = settings == null ? null : days.FirstOrDefault(x => x.dayID == settings.officeStartDay);
+    var endDay = settings == null ? null : days.FirstOrDefault(x => x.dayID == settings.officeEndDay);
 }
-
-<section class="inner-hero">
-    <div class="container center-align">
-        <span class="eyebrow light-eyebrow">GET IN TOUCH</span>
-        <h1>We are here to help</h1>
-        <p>Contact the OrgConnect organization office for membership assistance.</p>
-    </div>
-</section>
-
-<section class="section-space contact-section">
-    <div class="container">
-        <div class="row">
-            <div class="col s12 l5">
-                <span class="eyebrow">CONTACT DETAILS</span>
-                <h2>Let us connect</h2>
-                <p class="contact-intro">Reach the organization office using any of the details below.</p>
-
-                <div class="contact-list">
-                    <div class="contact-item"><span><i class="material-icons">person</i></span><div><small>Contact person</small><strong>Organization Administrator</strong></div></div>
-                    <div class="contact-item"><span><i class="material-icons">email</i></span><div><small>Email address</small><strong>orgconnect@email.com</strong></div></div>
-                    <div class="contact-item"><span><i class="material-icons">phone</i></span><div><small>Contact number</small><strong>0912 345 6789</strong></div></div>
-                    <div class="contact-item"><span><i class="material-icons">location_on</i></span><div><small>Office address</small><strong>University Organization Office, Manila</strong></div></div>
-                </div>
-            </div>
-
-            <div class="col s12 l6 offset-l1">
-                <div class="office-panel">
-                    <div class="office-panel-top">
-                        <span class="tile-icon gold-icon"><i class="material-icons">business</i></span>
-                        <div><span class="eyebrow">ORGANIZATION OFFICE</span><h4>Visit during office hours</h4></div>
-                    </div>
-                    <p>Our office assists members with registration, committee information, organization activities, and general concerns.</p>
-                    <div class="office-hours">
-                        <div><i class="material-icons">calendar_month</i><span>Monday to Friday</span></div>
-                        <div><i class="material-icons">schedule</i><span>8:00 AM - 5:00 PM</span></div>
-                    </div>
-                    <a href="mailto:orgconnect@email.com" class="btn-large waves-effect primary-button">Send an email <i class="material-icons right">send</i></a>
-                </div>
-            </div>
-        </div>
+<section class="site-intro"><div class="site-width"><h1>Contact Us</h1><p>Reach out for membership questions, committee inquiries and office assistance.</p></div></section>
+<section class="site-section pale-section">
+    <div class="site-width contact-grid">
+        <article class="site-card">
+            <h2>Organization Information</h2><dl class="contact-details">
+                <dt><i class="material-icons">business</i>Organization Name</dt>
+                <dd>@(settings == null ? "Not set" : settings.organizationName)</dd>
+                <dt><i class="material-icons">person</i>Contact Person</dt>
+                <dd>@(settings == null ? "Not set" : settings.contactPerson)</dd>
+                <dt><i class="material-icons">email</i>Contact Email</dt>
+                <dd>@if (settings != null)
+                {<a href="mailto:@settings.contactEmail">@settings.contactEmail</a> }
+            else
+            { <span>Not set</span>}</dd>
+                <dt><i class="material-icons">phone</i>Contact Number</dt>
+                <dd>@if (settings != null)
+                {<a href="tel:@settings.contactNumber">@settings.contactNumber</a> }
+            else
+            { <span>Not set</span>}</dd>
+                <dt><i class="material-icons">location_on</i>Office Address</dt>
+                <dd>@(settings == null ? "Not set" : settings.officeAddress)</dd>
+            </dl>
+        </article>
+        <article class="site-card">
+            <h2>Office Information</h2><p>Visit or send an email during office hours.</p><dl class="contact-details">
+                <dt><i class="material-icons">calendar_today</i>Office Days</dt>
+                <dd>@(startDay == null || endDay == null ? "Not set" : startDay.dayName + " to " + endDay.dayName)</dd>
+                <dt><i class="material-icons">schedule</i>Office Hours</dt>
+                <dd>@(settings == null ? "Not set" : DateTime.Today.Add(settings.officeStartTime).ToString("h:mm tt") + " – " + DateTime.Today.Add(settings.officeEndTime).ToString("h:mm tt"))</dd>
+            </dl>@if (settings != null && !String.IsNullOrWhiteSpace(settings.contactEmail))
+            {<a class="site-button" href="mailto:@settings.contactEmail"><i class="material-icons">mail</i>Send an Email</a>}
+        </article>
     </div>
 </section>

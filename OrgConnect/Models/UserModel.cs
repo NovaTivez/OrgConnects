@@ -7,6 +7,12 @@ namespace OrgConnect.Models
 {
     public class UserModel
     {
+        public bool AdminMode { get; set; }
+        public int UserID { get; set; }
+        public int MembershipStatusID { get; set; }
+        public string Status { get; set; }
+        public int IsActive { get; set; }
+        public DateTime? CreatedAt { get; set; }
         public int DatabaseID { get; set; }
         public string MemberID { get; set; }
         public string FName { get; set; }
