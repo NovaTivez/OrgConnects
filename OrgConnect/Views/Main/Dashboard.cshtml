@@ -113,21 +113,24 @@
             <button type="button" class="directory-button edit-button" ng-click="openChartEditorFunc()" ng-disabled="dashboardLoading || chartSaving || chartEditorOpen">Add Chart</button>
         </div>
         <div class="chart-grid dynamic-chart-grid">
-            <article class="admin-card" ng-repeat="chart in visibleCharts track by chart.chartID">
+            <article class="admin-card" ng-repeat="chart in visibleCharts track by chart.key">
                 <div class="chart-card-heading">
                     <div class="chart-card-copy">
-                        <h5>{{chart.chartTitle}}</h5>
-                        <p class="chart-caption">{{chart.chartDescription}}</p>
+                        <h5>{{chart.setting.chartTitle}}</h5>
+                        <p class="chart-caption">{{chart.setting.chartDescription}}</p>
                     </div>
                     <div class="directory-actions chart-card-actions">
-                        <button type="button" class="directory-button edit-button" ng-click="openChartEditorFunc(chart)" ng-disabled="dashboardLoading || chartSaving || chartEditorOpen" ng-attr-aria-label="Edit {{chart.chartTitle}}"><i class="material-icons" aria-hidden="true">edit</i> Edit</button>
-                        <button type="button" class="directory-button delete-button" ng-click="deleteChartFunc(chart)" ng-disabled="dashboardLoading || chartSaving || chartEditorOpen" ng-attr-aria-label="Delete {{chart.chartTitle}}"><i class="material-icons" aria-hidden="true">delete</i> Delete</button>
+                        <button type="button" class="directory-button edit-button" ng-click="openChartEditorFunc(chart.setting)" ng-disabled="dashboardLoading || chartSaving || chartEditorOpen" ng-attr-aria-label="Edit {{chart.setting.chartTitle}}"><i class="material-icons" aria-hidden="true">edit</i> Edit</button>
+                        <button type="button" class="directory-button delete-button" ng-click="deleteChartFunc(chart.setting)" ng-disabled="dashboardLoading || chartSaving || chartEditorOpen" ng-attr-aria-label="Delete {{chart.setting.chartTitle}}"><i class="material-icons" aria-hidden="true">delete</i> Delete</button>
                     </div>
                 </div>
-                <div class="chart-box" ng-style="{height: chartHeightFunc(chart)}" ng-show="chartHasValuesFunc(chart)">
-                    <canvas ng-attr-id="dashboardChart-{{chart.chartID}}" role="img" ng-attr-aria-label="{{chart.chartTitle}}"></canvas>
+                <div class="chart-box" ng-style="{height: chart.height}" ng-if="chart.hasValues">
+                    <canvas class="chart chart-base" chart-type="chart.type" chart-data="chart.data"
+                            chart-labels="chart.labels" chart-series="chart.series" chart-options="chart.options"
+                            chart-dataset-override="chart.datasetOverride" ng-attr-id="dashboardChart-{{chart.setting.chartID}}"
+                            role="img" ng-attr-aria-label="{{chart.setting.chartTitle}}"></canvas>
                 </div>
-                <p class="chart-empty" ng-if="!chartHasValuesFunc(chart)">No records for this data source.</p>
+                <p class="chart-empty" ng-if="!chart.hasValues">No records for this data source.</p>
             </article>
         </div>
     </section>

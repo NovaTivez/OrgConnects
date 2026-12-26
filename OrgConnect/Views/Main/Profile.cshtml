@@ -12,7 +12,7 @@
         <div class="profile-heading">
             <div><h1>My Profile</h1><p>View your registered details and current committee assignment.</p></div>
         </div>
-        <article class="site-card profile-summary">
+        <article class="site-card profile-summary" ng-non-bindable>
             <span class="avatar profile-avatar" aria-hidden="true">@initials.ToUpperInvariant()</span>
             <div class="profile-identity">
                 <h2>@Model.FName @Model.MName @Model.LName</h2>
@@ -28,7 +28,7 @@
         <div class="profile-columns">
             <article class="site-card profile-details-card">
                 <h2><i class="material-icons" aria-hidden="true">person_outline</i> Account &amp; Contact Information</h2>
-                <dl class="profile-grid">
+                <dl class="profile-grid" ng-non-bindable>
                     <dt>Username</dt>
                     <dd>@Model.Username</dd>
                     <dt>Email</dt>
@@ -39,7 +39,7 @@
             </article>
             <article class="site-card profile-details-card">
                 <h2><i class="material-icons" aria-hidden="true">verified_user</i> Membership &amp; Support</h2>
-                <dl class="profile-grid">
+                <dl class="profile-grid" ng-non-bindable>
                     <dt>Account access</dt>
                     <dd>@(Model.IsActive == 1 ? "Enabled" : "Disabled")</dd>
                 </dl>

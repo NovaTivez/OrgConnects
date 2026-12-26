@@ -211,7 +211,6 @@ namespace OrgConnect.Controllers
                 if (!verified) return Error("Invalid username or password.", 401);
                 Session.Clear();
                 Session["userID"] = user.userID;
-                Session["adminDisplay"] = IsAdmin(db);
                 return Json(new { Redirect = Url.Action(IsAdmin(db) ? "Dashboard" : "Profile", "Main") });
             }
         }
@@ -261,14 +260,13 @@ namespace OrgConnect.Controllers
                 int id = CurrentUserID();
                 if (!db.tbl_users.Any(x => x.userID == id && x.isActive == 1))
                     return RedirectToAction("LoginPage");
-                Session["adminDisplay"] = IsAdmin(db);
-                var profile = GetMemberData(db).FirstOrDefault(x => x.UserID == id);
+                var profile = GetMemberData(db, id).FirstOrDefault();
                 if (profile == null) return RedirectToAction("LoginPage");
                 return View(profile);
             }
         }
 
-        private List<UserModel> GetMemberData(OrgConnectContext db)
+        private List<UserModel> GetMemberData(OrgConnectContext db, int userID = 0)
         {
             return (from m in db.tbl_members
                     join u in db.tbl_users on m.userID equals u.userID
@@ -276,6 +274,7 @@ namespace OrgConnect.Controllers
                     join c in db.tbl_committees on a.committeeID equals c.committeeID
                     join p in db.tbl_positions on a.positionID equals p.positionID
                     join st in db.tbl_membership_status on m.membershipStatusID equals st.membershipStatusID
+                    where userID == 0 || m.userID == userID
                     orderby m.memberID descending
                     select new UserModel
                     {
@@ -473,11 +472,13 @@ namespace OrgConnect.Controllers
 
         private void AddLog(OrgConnectContext db, string action)
         {
+            var now = DateTime.Now;
             db.tbl_activity_logs.Add(new TblActivityLogsModel()
             {
                 userID = CurrentUserID(),
-                actionDescription = action,
-                createdAt = DateTime.Now
+                actionDescription = action.Length > 50 ? action.Substring(0, 47) + "..." : action,
+                createdAt = now,
+                updatedAt = now
             });
             db.SaveChanges();
         }
@@ -825,10 +826,10 @@ namespace OrgConnect.Controllers
                 using (var db = new OrgConnectContext())
                 {
                     if (!IsAdmin(db)) return Error("Administrator access required.", 403);
-                    var members = db.tbl_members.Select(x => new { x.committeePositionID, x.membershipStatusID, x.createdAt }).ToList();
+                    var members = db.tbl_members.Select(x => x.membershipStatusID).ToList();
                     var statuses = db.tbl_membership_status.Select(x => new { x.membershipStatusID, x.statusName }).ToList();
                     var announcementStatuses = db.tbl_announcement_status.Select(x => new { x.announcementStatusID, x.statusName }).ToList();
-                    var allAnnouncements = db.tbl_announcements.Select(x => new { x.announcementStatusID }).ToList();
+                    var allAnnouncements = db.tbl_announcements.Select(x => x.announcementStatusID).ToList();
                     var activeStatusIDs = statuses.Where(x => x.statusName == "Active").Select(x => x.membershipStatusID).ToList();
                     var publishedIDs = announcementStatuses.Where(x => x.statusName == "Published").Select(x => x.announcementStatusID).ToList();
                     var draftIDs = announcementStatuses.Where(x => x.statusName == "Draft").Select(x => x.announcementStatusID).ToList();
@@ -837,11 +838,11 @@ namespace OrgConnect.Controllers
                     var cardModel = new CardModels()
                     {
                         TotalMembers = members.Count,
-                        ActiveMembers = members.Count(m => activeStatusIDs.Contains(m.membershipStatusID)),
+                        ActiveMembers = members.Count(m => activeStatusIDs.Contains(m)),
                         TotalCommittees = db.tbl_committees.Count(),
                         TotalPositions = db.tbl_positions.Count(),
-                        Published = allAnnouncements.Count(a => publishedIDs.Contains(a.announcementStatusID)),
-                        Draft = allAnnouncements.Count(a => draftIDs.Contains(a.announcementStatusID))
+                        Published = allAnnouncements.Count(a => publishedIDs.Contains(a)),
+                        Draft = allAnnouncements.Count(a => draftIDs.Contains(a))
                     };
 
                     return Json(cardModel, JsonRequestBehavior.AllowGet);
@@ -901,7 +902,7 @@ namespace OrgConnect.Controllers
                     }
 
 
-                    // Each model contains the labels, series names and values for a bar chart.
+                   
                     var committeeModel = new BarModel()
                     {
                         BarLabel = committeeLabels,
@@ -953,12 +954,12 @@ namespace OrgConnect.Controllers
                 using (var db = new OrgConnectContext())
                 {
                     if (!IsAdmin(db)) return Error("Administrator access required.", 403);
-                    var members = db.tbl_members.Select(x => new { x.committeePositionID, x.membershipStatusID, x.createdAt }).ToList();
+                    var members = db.tbl_members.Select(x => x.membershipStatusID).ToList();
                     var statuses = db.tbl_membership_status.Select(x => new { x.membershipStatusID, x.statusName }).ToList();
                     var announcementStatuses = db.tbl_announcement_status.Select(x => new { x.announcementStatusID, x.statusName }).ToList();
-                    var allAnnouncements = db.tbl_announcements.Select(x => new { x.announcementStatusID }).ToList();
+                    var allAnnouncements = db.tbl_announcements.Select(x => x.announcementStatusID).ToList();
                     var membershipLabels = statuses.Select(x => x.statusName).ToList();
-                    var membershipTotals = statuses.Select(st => members.Count(m => m.membershipStatusID == st.membershipStatusID)).ToList();
+                    var membershipTotals = statuses.Select(st => members.Count(m => m == st.membershipStatusID)).ToList();
                     if (membershipTotals.Sum() < members.Count)
                     {
                         membershipLabels.Add("Unknown status");
@@ -967,7 +968,7 @@ namespace OrgConnect.Controllers
 
                     var announcementLabels = announcementStatuses.Select(x => x.statusName).ToList();
                     var announcementTotals = announcementStatuses.Select(st => allAnnouncements.Count(a =>
-                        a.announcementStatusID == st.announcementStatusID)).ToList();
+                        a == st.announcementStatusID)).ToList();
                     if (announcementTotals.Sum() < allAnnouncements.Count)
                     {
                         announcementLabels.Add("Unknown status");

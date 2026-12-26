@@ -1,1 +1,1 @@
-﻿var app = angular.module("OrgConnectModule", []);
+﻿var app = angular.module("OrgConnectModule", ['chart.js']);

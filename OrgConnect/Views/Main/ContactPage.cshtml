@@ -19,7 +19,7 @@
             <div class="contact-hero-action">
                 @if (settings != null && !String.IsNullOrWhiteSpace(settings.contactEmail))
                 {
-                    <a class="site-button gold-button" href="mailto:@settings.contactEmail">
+                    <a class="site-button gold-button" ng-non-bindable href="mailto:@settings.contactEmail">
                         <i class="material-icons" aria-hidden="true">mail_outline</i> Send an Email
                     </a>
                 }
@@ -38,11 +38,11 @@
                     <dl class="contact-info-list">
                         <div class="contact-info-row">
                             <i class="material-icons" aria-hidden="true">corporate_fare</i>
-                            <div><dt>Organization name</dt><dd>@(settings == null || String.IsNullOrWhiteSpace(settings.organizationName) ? "Not available" : settings.organizationName)</dd></div>
+                            <div><dt>Organization name</dt><dd ng-non-bindable>@(settings == null || String.IsNullOrWhiteSpace(settings.organizationName) ? "Not available" : settings.organizationName)</dd></div>
                         </div>
                         <div class="contact-info-row">
                             <i class="material-icons" aria-hidden="true">person_outline</i>
-                            <div><dt>Contact person</dt><dd>@(settings == null || String.IsNullOrWhiteSpace(settings.contactPerson) ? "Not available" : settings.contactPerson)</dd></div>
+                            <div><dt>Contact person</dt><dd ng-non-bindable>@(settings == null || String.IsNullOrWhiteSpace(settings.contactPerson) ? "Not available" : settings.contactPerson)</dd></div>
                         </div>
                         <div class="contact-info-row">
                             <i class="material-icons" aria-hidden="true">mail_outline</i>
@@ -51,7 +51,7 @@
                                 <dd>
                                     @if (settings != null && !String.IsNullOrWhiteSpace(settings.contactEmail))
                                     {
-                                        <a href="mailto:@settings.contactEmail">@settings.contactEmail</a>
+                                        <a ng-non-bindable href="mailto:@settings.contactEmail">@settings.contactEmail</a>
                                     }
                                     else
                                     {
@@ -67,7 +67,7 @@
                                 <dd>
                                     @if (settings != null && !String.IsNullOrWhiteSpace(settings.contactNumber))
                                     {
-                                        <a href="tel:@settings.contactNumber">@settings.contactNumber</a>
+                                        <a ng-non-bindable href="tel:@settings.contactNumber">@settings.contactNumber</a>
                                     }
                                     else
                                     {
@@ -78,7 +78,7 @@
                         </div>
                         <div class="contact-info-row">
                             <i class="material-icons" aria-hidden="true">location_on</i>
-                            <div><dt>Office address</dt><dd>@(settings == null || String.IsNullOrWhiteSpace(settings.officeAddress) ? "Not available" : settings.officeAddress)</dd></div>
+                            <div><dt>Office address</dt><dd ng-non-bindable>@(settings == null || String.IsNullOrWhiteSpace(settings.officeAddress) ? "Not available" : settings.officeAddress)</dd></div>
                         </div>
                     </dl>
                 </article>
@@ -89,13 +89,13 @@
                         <div><h2>Office Information</h2><p>Campus visiting hours.</p></div>
                     </div>
                     <dl class="contact-office-grid">
-                        <div class="contact-info-row"><i class="material-icons" aria-hidden="true">date_range</i><div><dt>Office days</dt><dd>@(startDay == null || endDay == null ? "Not available" : startDay.dayName + " to " + endDay.dayName)</dd></div></div>
-                        <div class="contact-info-row"><i class="material-icons" aria-hidden="true">schedule</i><div><dt>Office hours</dt><dd>@(settings == null ? "Not available" : DateTime.Today.Add(settings.officeStartTime).ToString("h:mm tt") + " – " + DateTime.Today.Add(settings.officeEndTime).ToString("h:mm tt"))</dd></div></div>
+                        <div class="contact-info-row"><i class="material-icons" aria-hidden="true">date_range</i><div><dt>Office days</dt><dd ng-non-bindable>@(startDay == null || endDay == null ? "Not available" : startDay.dayName + " to " + endDay.dayName)</dd></div></div>
+                        <div class="contact-info-row"><i class="material-icons" aria-hidden="true">schedule</i><div><dt>Office hours</dt><dd ng-non-bindable>@(settings == null ? "Not available" : DateTime.Today.Add(settings.officeStartTime).ToString("h:mm tt") + " – " + DateTime.Today.Add(settings.officeEndTime).ToString("h:mm tt"))</dd></div></div>
                     </dl>
                     @if (settings != null && !String.IsNullOrWhiteSpace(settings.contactEmail))
                     {
                         <div class="contact-office-actions">
-                            <a class="site-button" href="mailto:@settings.contactEmail">
+                            <a class="site-button" ng-non-bindable href="mailto:@settings.contactEmail">
                                 <i class="material-icons" aria-hidden="true">mail_outline</i> Send an Email
                             </a>
                         </div>

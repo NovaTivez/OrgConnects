@@ -10,8 +10,8 @@
     <div class="hero-content">
         <div class="hero-copy">
             <div class="hero-kicker">Student organization portal</div>
-            <h1>@ViewBag.WelcomeMessage</h1>
-            <p class="site-lead">@ViewBag.WelcomeContent</p>
+            <h1 ng-non-bindable>@ViewBag.WelcomeMessage</h1>
+            <p class="site-lead" ng-non-bindable>@ViewBag.WelcomeContent</p>
             <div class="site-actions">
                 <a class="site-button gold-button" href="" ng-show="!layoutData.IsLoggedIn" ng-click="navigateFunc('RegistrationPage')">Register Now <i class="material-icons">arrow_forward</i></a>
                 <a class="site-button gold-button" href="" ng-show="layoutData.IsLoggedIn" ng-click="navigateFunc(layoutData.IsAdmin ? 'Dashboard' : 'Profile')">{{layoutData.IsAdmin ? 'Admin Dashboard' : 'My Profile'}} <i class="material-icons">arrow_forward</i></a>
@@ -60,7 +60,7 @@
             <div class="feature-cards campus-bulletin">
                 @foreach (var item in announcements)
                 {
-                    <article class="site-card announcement-card"><small><i class="material-icons" aria-hidden="true">calendar_today</i>@(item.publishedAt.HasValue ? item.publishedAt.Value.ToString("MMMM d, yyyy") : "Published")</small><h3>@item.title</h3><p>@item.message</p></article>
+                    <article class="site-card announcement-card"><small><i class="material-icons" aria-hidden="true">calendar_today</i>@(item.publishedAt.HasValue ? item.publishedAt.Value.ToString("MMMM d, yyyy") : "Published")</small><h3 ng-non-bindable>@item.title</h3><p ng-non-bindable>@item.message</p></article>
                 }
             </div>
         }

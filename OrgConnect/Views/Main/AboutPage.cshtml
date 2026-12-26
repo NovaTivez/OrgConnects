@@ -7,8 +7,8 @@
 <section class="site-intro about-intro campus-page-intro">
     <div class="site-width about-heading">
         <div class="intro-copy">
-            <h1>@(page == null ? "About OrgConnect" : page.pageTitle)</h1>
-            <p>@(page == null ? "A student organization portal for keeping members, officers and committees connected." : page.pageContent)</p>
+            <h1 ng-non-bindable>@(page == null ? "About OrgConnect" : page.pageTitle)</h1>
+            <p ng-non-bindable>@(page == null ? "A student organization portal for keeping members, officers and committees connected." : page.pageContent)</p>
         </div>
         <div class="purpose-photo-frame">
             <img class="site-photo" src="@Url.Content("~/Content/Images/organization-team.png")" alt="Students collaborating on organization work" />
