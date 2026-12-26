@@ -1,4 +1,4 @@
-app.controller("OrgConnectController", function ($scope, OrgConnectService, $timeout) {
+app.controller("OrgConnectController", function ($scope, OrgConnectService, $timeout, $q) {
 
     $scope.userarray = [];
     $scope.memberTableReady = false;
@@ -1065,90 +1065,278 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
     $scope.analyticsTab = "membership";
     $scope.recordTab = "members";
     $scope.dashboardTablesReady = false;
+    $scope.chartTypes = [
+        { value: "bar", label: "Bar chart" },
+        { value: "line", label: "Line chart" },
+        { value: "doughnut", label: "Doughnut chart" }
+    ];
+    $scope.chartSources = [
+        { value: "committee", label: "Members by committee", tab: "membership" },
+        { value: "activeCommittee", label: "Active members by committee", tab: "membership" },
+        { value: "registration", label: "Monthly registrations", tab: "registrations" },
+        { value: "membership", label: "Membership status", tab: "registrations" },
+        { value: "position", label: "Members by position", tab: "organization" },
+        { value: "announcement", label: "Announcement status", tab: "organization" }
+    ];
+    $scope.visibleCharts = [];
+    $scope.chartEditorOpen = false;
+    $scope.chartSaving = false;
+    $scope.chartError = "";
+    $scope.chartMessage = "";
+
+    function sourceTab(source) {
+        var item = $scope.chartSources.find(function (x) { return x.value === source; });
+        return item ? item.tab : "organization";
+    }
+
+    function chartData(source) {
+        var d = $scope.dashboard;
+        if (!d) return null;
+        switch (source) {
+            case "committee": return { labels: d.CommitteeLabels, values: d.CommitteeTotals, horizontal: true, label: "Members", color: "#0a4caf", max: Math.max.apply(null, d.CommitteeTotals.concat([1])) };
+            case "activeCommittee": return { labels: d.CommitteeLabels, values: d.CommitteeActive, horizontal: true, label: "Active members", color: "#27866a", max: Math.max.apply(null, d.CommitteeTotals.concat([1])) };
+            case "registration": return { labels: d.MonthLabels, values: d.MonthTotals, label: "Registrations" };
+            case "membership": return { labels: d.MembershipLabels, values: d.MembershipTotals, label: "Members" };
+            case "position": return { labels: d.PositionLabels, values: d.PositionTotals, horizontal: true, label: "Members" };
+            case "announcement": return { labels: d.AnnouncementLabels, values: d.AnnouncementTotals, label: "Announcements" };
+            default: return null;
+        }
+    }
+
+    $scope.chartSourceLabelFunc = function (source) {
+        var item = $scope.chartSources.find(function (x) { return x.value === source; });
+        return item ? item.label : "Unknown source";
+    };
+
+    $scope.chartHasValuesFunc = function (setting) {
+        var data = chartData(setting.chartSource);
+        if (!data || !data.values) return false;
+        return data.values.some(function (n) { return n > 0; });
+    };
+
+    $scope.chartHeightFunc = function (setting) {
+        var data = chartData(setting.chartSource);
+        return setting.chartType === "bar" && data && data.horizontal
+            ? Math.max(250, data.labels.length * 32 + 45) + "px" : "260px";
+    };
+
     var charts = [];
     function drawChart(id, type, labels, values, horizontal, barColor, datasetLabel, axisMax) {
         var element = document.getElementById(id);
         if (!element || typeof Chart === "undefined" || !labels || !values || !$(element).is(":visible")) return;
+
+        if (["bar", "line", "doughnut"].indexOf(type) === -1) return;
+        var color = barColor || "#0a4caf";
         var palette = ["#0a4caf", "#27866a", "#e9ad36", "#8395af", "#a6c8ff", "#584eb3"];
-        var datasets = [{
+        var dataset = {
             label: datasetLabel || "Records",
             data: values,
-            backgroundColor: type === "bar" ? (barColor || "#0a4caf") : palette,
-            borderRadius: type === "bar" ? 4 : 0,
-            maxBarThickness: 16
-        }];
+            backgroundColor: type === "doughnut" ? palette : color
+        };
+
+        if (type === "bar") {
+            dataset.borderRadius = 4;
+            dataset.maxBarThickness = 16;
+        } else if (type === "line") {
+            dataset.borderColor = color;
+            dataset.borderWidth = 2;
+            dataset.pointRadius = 3;
+            dataset.pointHoverRadius = 5;
+            dataset.pointBackgroundColor = color;
+            dataset.tension = 0.25;
+            dataset.fill = false;
+        }
+
+        var options = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: type === "doughnut", position: "bottom", labels: { boxWidth: 10, usePointStyle: true, font: { size: 11 } } } }
+        };
+
+        if (type === "doughnut") {
+            options.cutout = "65%";
+        } else if (type === "bar" && horizontal) {
+            options.indexAxis = "y";
+            options.scales = {
+                x: { beginAtZero: true, suggestedMax: axisMax, ticks: { precision: 0, font: { size: 11 } }, grid: { color: "#e9edf4" } },
+                y: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 11 } } }
+            };
+        } else {
+            options.indexAxis = "x";
+            options.scales = {
+                y: { beginAtZero: true, suggestedMax: axisMax, ticks: { precision: 0 }, grid: { color: "#e9edf4" } },
+                x: { grid: { display: false } }
+            };
+        }
+
         var chart = new Chart(element, {
             type: type,
-            data: { labels: labels, datasets: datasets },
-            options: {
-                responsive: true, maintainAspectRatio: false, indexAxis: horizontal ? "y" : "x",
-                cutout: type === "doughnut" ? "65%" : undefined,
-                plugins: { legend: { display: type !== "bar", position: "bottom", labels: { boxWidth: 10, usePointStyle: true, font: { size: 11 } } } },
-                scales: type === "bar" ? (horizontal ? {
-                    x: { beginAtZero: true, suggestedMax: axisMax, ticks: { precision: 0, font: { size: 11 } }, grid: { color: "#e9edf4" } },
-                    y: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 11 } } }
-                } : {
-                    y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#e9edf4" } },
-                    x: { grid: { display: false } }
-                }) : {}
-            }
+            data: { labels: labels, datasets: [dataset] },
+            options: options
         });
         charts.push(chart);
     }
+
+    function destroyAnalytics() {
+        charts.forEach(function (chart) { chart.destroy(); });
+        charts = [];
+    }
+
     function renderAnalytics() {
         $timeout(function () {
             if (!$scope.dashboard) return;
-            charts.forEach(function (chart) { chart.destroy(); });
-            charts = [];
-            var d = $scope.dashboard;
-            if ($scope.analyticsTab === "membership") {
-                var committeeMax = Math.max.apply(null, d.CommitteeTotals.concat([1]));
-                drawChart("committeeChart", "bar", d.CommitteeLabels, d.CommitteeTotals, true, "#0a4caf", "Members", committeeMax);
-                drawChart("activeCommitteeChart", "bar", d.CommitteeLabels, d.CommitteeActive, true, "#27866a", "Active members", committeeMax);
-            } else if ($scope.analyticsTab === "registrations") {
-                drawChart("monthChart", "bar", d.MonthLabels, d.MonthTotals, false, "#0a4caf", "Registrations");
-                drawChart("statusChart", "doughnut", d.MembershipLabels, d.MembershipTotals);
-            } else {
-                drawChart("positionChart", "bar", d.PositionLabels, d.PositionTotals, true, "#0a4caf", "Members");
-                drawChart("announcementChart", "doughnut", d.AnnouncementLabels, d.AnnouncementTotals);
-            }
+            destroyAnalytics();
+            $scope.visibleCharts.forEach(function (setting) {
+                var data = chartData(setting.chartSource);
+                if (!data || !$scope.chartHasValuesFunc(setting)) return;
+                var type = setting.chartType;
+                if (["bar", "line", "doughnut"].indexOf(type) === -1) return;
+                drawChart("dashboardChart-" + setting.chartID, type, data.labels, data.values,
+                    data.horizontal, data.color, data.label, data.max);
+            });
         });
     }
-    $scope.committeeChartHeightFunc = function () {
-        var count = $scope.dashboard && $scope.dashboard.CommitteeLabels ? $scope.dashboard.CommitteeLabels.length : 0;
-        return Math.max(300, count * 36 + 55) + "px";
-    };
+
+    function refreshAnalytics() {
+        destroyAnalytics();
+        $scope.visibleCharts = ($scope.dashboard ? $scope.dashboard.ChartSettings : []).filter(function (chart) {
+            return sourceTab(chart.chartSource) === $scope.analyticsTab;
+        });
+        renderAnalytics();
+    }
+
     $scope.changeAnalyticsFunc = function (tab) {
         if (["membership", "registrations", "organization"].indexOf(tab) === -1) return;
         $scope.analyticsTab = tab;
-        renderAnalytics();
+        refreshAnalytics();
     };
+
+    $scope.openChartEditorFunc = function (chart) {
+        if ($scope.chartSaving || $scope.dashboardLoading || !$scope.dashboard) return;
+        $scope.chartError = "";
+        $scope.chartMessage = "";
+        $scope.dashboardChartFormData = chart ? angular.copy(chart) : {
+            chartID: 0, chartTitle: "", chartDescription: "", chartType: "bar",
+            chartSource: $scope.analyticsTab === "registrations" ? "registration" :
+                ($scope.analyticsTab === "organization" ? "position" : "committee")
+        };
+        $scope.chartEditorOpen = true;
+        $timeout(function () {
+            var input = document.getElementById("dashboardChartTitle");
+            if (input) { input.scrollIntoView({ block: "nearest" }); input.focus(); }
+        });
+    };
+
+    $scope.closeChartEditorFunc = function () {
+        if ($scope.chartSaving) return;
+        $scope.chartEditorOpen = false;
+        $scope.chartError = "";
+    };
+
+    $scope.saveChartFunc = function () {
+        if ($scope.chartSaving || $scope.dashboardLoading || !$scope.chartEditorOpen) return;
+        $scope.chartSaving = true;
+        $scope.chartError = "";
+        $scope.chartMessage = "";
+        OrgConnectService.SaveDashboardChartFunc($scope.dashboardChartFormData).then(function (response) {
+            $scope.chartSaving = false;
+            var saved = response.data && response.data.Chart;
+            if (!response.data || !response.data.Success || !saved || !saved.chartID) {
+                $scope.chartError = "Unable to save chart.";
+                return;
+            }
+            var settings = $scope.dashboard.ChartSettings;
+            var index = settings.findIndex(function (chart) { return chart.chartID === saved.chartID; });
+            if (index >= 0) settings[index] = saved;
+            else settings.push(saved);
+            $scope.analyticsTab = sourceTab(saved.chartSource);
+            $scope.chartEditorOpen = false;
+            $scope.chartMessage = "Chart saved";
+            refreshAnalytics();
+        }, function (error) {
+            $scope.chartSaving = false;
+            $scope.chartError = error.data && error.data.Message || "Unable to save chart.";
+        });
+    };
+
+    $scope.deleteChartFunc = function (chart) {
+        if ($scope.chartSaving || $scope.dashboardLoading || !window.confirm("Delete this chart?")) return;
+        $scope.chartSaving = true;
+        $scope.chartError = "";
+        $scope.chartMessage = "";
+        OrgConnectService.RemoveDashboardChartFunc(chart.chartID).then(function (response) {
+            $scope.chartSaving = false;
+            if (!response.data || !response.data.Success) {
+                $scope.chartError = "Unable to delete chart.";
+                return;
+            }
+            $scope.dashboard.ChartSettings = $scope.dashboard.ChartSettings.filter(function (x) { return x.chartID !== chart.chartID; });
+            if ($scope.chartEditorOpen && $scope.dashboardChartFormData.chartID === chart.chartID) {
+                $scope.chartEditorOpen = false;
+            }
+            $scope.chartMessage = "Chart deleted";
+            refreshAnalytics();
+        }, function (error) {
+            $scope.chartSaving = false;
+            $scope.chartError = error.data && error.data.Message || "Unable to delete chart.";
+        });
+    };
+
     $scope.changeRecordsFunc = function (tab) {
         $scope.recordTab = tab;
         initTables();
     };
     var dashboardRequest = 0;
     $scope.loadDashboardFunc = function () {
+        if ($scope.chartSaving) return;
         var request = ++dashboardRequest;
         $scope.dashboardLoading = true;
         $scope.dashboardError = "";
-        OrgConnectService.GetDashboardDataFunc($scope.dashboardYear).then(function (returnedData) {
+        $q.all([
+            OrgConnectService.GetDashboardDataFunc($scope.dashboardYear),
+            OrgConnectService.GetCardDataFunc(),
+            OrgConnectService.DashboardBarDataFunc($scope.dashboardYear),
+            OrgConnectService.DashboardDonutDataFunc()
+        ]).then(function (returnedData) {
             if (request !== dashboardRequest) return;
             $scope.dashboardLoading = false;
-            if (!returnedData.data || !returnedData.data.Cards) {
+
+            var records = returnedData[0].data;
+            var cards = returnedData[1].data;
+            var bars = returnedData[2].data;
+            var donuts = returnedData[3].data;
+
+            if (!records || !Array.isArray(records.RecentMembers) || !Array.isArray(records.ChartSettings) ||
+                !cards || typeof cards.TotalMembers !== "number" ||
+                !bars || !bars.Committee || !bars.Month || !bars.Position ||
+                !donuts || !donuts.Membership || !donuts.Announcement) {
                 $scope.dashboardError = "The server did not return dashboard data. Sign in again or retry.";
                 return;
             }
+            // Preserve the existing Razor bindings and Chart.js layout.
+            records.Cards = cards;
+            records.CommitteeLabels = bars.Committee.BarLabel;
+            records.CommitteeTotals = bars.Committee.BarData[0];
+            records.CommitteeActive = bars.Committee.BarData[1];
+            records.MonthLabels = bars.Month.BarLabel;
+            records.MonthTotals = bars.Month.BarData[0];
+            records.PositionLabels = bars.Position.BarLabel;
+            records.PositionTotals = bars.Position.BarData[0];
+            records.MembershipLabels = donuts.Membership.DonutLabels;
+            records.MembershipTotals = donuts.Membership.DonutData;
+            records.AnnouncementLabels = donuts.Announcement.DonutLabels;
+            records.AnnouncementTotals = donuts.Announcement.DonutData;
+
             destroyTables();
             $scope.dashboardTablesReady = false;
             // Let Angular remove old repeated rows before assigning the new records.
             $timeout(function () {
                 if (request !== dashboardRequest) return;
-                $scope.dashboard = returnedData.data;
-                $scope.dashboardYear = returnedData.data.Year;
+                $scope.dashboard = records;
+                $scope.dashboardYear = records.Year;
                 $scope.dashboardTablesReady = true;
                 $scope.dashboardLoading = false;
-                renderAnalytics();
+                refreshAnalytics();
                 initTables();
             });
         }, function (error) {

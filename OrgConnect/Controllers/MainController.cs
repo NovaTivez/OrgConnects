@@ -817,6 +817,262 @@ namespace OrgConnect.Controllers
             }
         }
 
+        [HttpGet]
+        public JsonResult GetCardData()
+        {
+            try
+            {
+                using (var db = new OrgConnectContext())
+                {
+                    if (!IsAdmin(db)) return Error("Administrator access required.", 403);
+                    var members = db.tbl_members.Select(x => new { x.committeePositionID, x.membershipStatusID, x.createdAt }).ToList();
+                    var statuses = db.tbl_membership_status.Select(x => new { x.membershipStatusID, x.statusName }).ToList();
+                    var announcementStatuses = db.tbl_announcement_status.Select(x => new { x.announcementStatusID, x.statusName }).ToList();
+                    var allAnnouncements = db.tbl_announcements.Select(x => new { x.announcementStatusID }).ToList();
+                    var activeStatusIDs = statuses.Where(x => x.statusName == "Active").Select(x => x.membershipStatusID).ToList();
+                    var publishedIDs = announcementStatuses.Where(x => x.statusName == "Published").Select(x => x.announcementStatusID).ToList();
+                    var draftIDs = announcementStatuses.Where(x => x.statusName == "Draft").Select(x => x.announcementStatusID).ToList();
+
+
+                    var cardModel = new CardModels()
+                    {
+                        TotalMembers = members.Count,
+                        ActiveMembers = members.Count(m => activeStatusIDs.Contains(m.membershipStatusID)),
+                        TotalCommittees = db.tbl_committees.Count(),
+                        TotalPositions = db.tbl_positions.Count(),
+                        Published = allAnnouncements.Count(a => publishedIDs.Contains(a.announcementStatusID)),
+                        Draft = allAnnouncements.Count(a => draftIDs.Contains(a.announcementStatusID))
+                    };
+
+                    return Json(cardModel, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError(ex.ToString());
+                return Error("Unable to load dashboard data. Check database records and date values.", 500);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult DashboardBarData(int year = 0)
+        {
+            try
+            {
+                using (var db = new OrgConnectContext())
+                {
+                    if (!IsAdmin(db)) return Error("Administrator access required.", 403);
+                    if (year < 1900 || year > DateTime.Now.Year) year = DateTime.Now.Year;
+
+                    var members = db.tbl_members.Select(x => new { x.committeePositionID, x.membershipStatusID, x.createdAt }).ToList();
+                    var committees = db.tbl_committees.Select(x => new { x.committeeID, x.committeeName, x.isActive }).ToList();
+                    var positions = db.tbl_positions.Select(x => new { x.positionID, x.positionName }).ToList();
+                    var statuses = db.tbl_membership_status.Select(x => new { x.membershipStatusID, x.statusName }).ToList();
+                    var assignments = db.tbl_committee_positions.Select(x => new { x.committeePositionID, x.committeeID, x.positionID, x.hasAdminAccess, x.isActive }).ToList();
+                    var activeStatusIDs = statuses.Where(x => x.statusName == "Active").Select(x => x.membershipStatusID).ToList();
+                    var committeeRows = (from c in committees
+                                         let assignmentIDs = assignments.Where(a => a.committeeID == c.committeeID).Select(a => a.committeePositionID).ToList()
+                                         select new
+                                         {
+                                             Name = c.committeeName,
+                                             Total = members.Count(m => assignmentIDs.Contains(m.committeePositionID)),
+                                             Active = members.Count(m => assignmentIDs.Contains(m.committeePositionID) && activeStatusIDs.Contains(m.membershipStatusID)),
+                                             Status = c.isActive == 1 ? "Active" : "Inactive"
+                                         }).ToList();
+
+                    var committeeLabels = committeeRows.Select(x => x.Name).ToList();
+                    var committeeTotals = committeeRows.Select(x => x.Total).ToList();
+                    var committeeActive = committeeRows.Select(x => x.Active).ToList();
+                    int activeMembers = members.Count(m => activeStatusIDs.Contains(m.membershipStatusID));
+                    if (committeeTotals.Sum() < members.Count)
+                    {
+                        committeeLabels.Add("Unknown committee");
+                        committeeTotals.Add(members.Count - committeeTotals.Sum());
+                        committeeActive.Add(activeMembers - committeeActive.Sum());
+                    }
+
+                    var positionLabels = positions.Select(x => x.positionName).ToList();
+                    var positionTotals = positions.Select(p => members.Count(m => assignments.Any(a =>
+                        a.committeePositionID == m.committeePositionID && a.positionID == p.positionID))).ToList();
+                    if (positionTotals.Sum() < members.Count)
+                    {
+                        positionLabels.Add("Unknown position");
+                        positionTotals.Add(members.Count - positionTotals.Sum());
+                    }
+
+
+                    // Each model contains the labels, series names and values for a bar chart.
+                    var committeeModel = new BarModel()
+                    {
+                        BarLabel = committeeLabels,
+                        BarSeries = new List<string> { "Members", "Active members" },
+                        BarData = new List<List<int>> { committeeTotals, committeeActive }
+                    };
+
+                    var monthModel = new BarModel()
+                    {
+                        BarLabel = Enumerable.Range(1, 12)
+                            .Select(m => CultureInfo.InvariantCulture.DateTimeFormat.GetAbbreviatedMonthName(m)).ToList(),
+                        BarSeries = new List<string> { "Registrations" },
+                        BarData = new List<List<int>>
+                        {
+                            Enumerable.Range(1, 12).Select(m => members.Count(x =>
+                                ((DateTime?)x.createdAt).HasValue &&
+                                ((DateTime?)x.createdAt).Value.Year == year &&
+                                ((DateTime?)x.createdAt).Value.Month == m)).ToList()
+                        }
+                    };
+
+                    var positionModel = new BarModel()
+                    {
+                        BarLabel = positionLabels,
+                        BarSeries = new List<string> { "Members" },
+                        BarData = new List<List<int>> { positionTotals }
+                    };
+
+                    return Json(new
+                    {
+                        Committee = committeeModel,
+                        Month = monthModel,
+                        Position = positionModel
+                    }, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError(ex.ToString());
+                return Error("Unable to load dashboard data. Check database records and date values.", 500);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult DashboardDonutData()
+        {
+            try
+            {
+                using (var db = new OrgConnectContext())
+                {
+                    if (!IsAdmin(db)) return Error("Administrator access required.", 403);
+                    var members = db.tbl_members.Select(x => new { x.committeePositionID, x.membershipStatusID, x.createdAt }).ToList();
+                    var statuses = db.tbl_membership_status.Select(x => new { x.membershipStatusID, x.statusName }).ToList();
+                    var announcementStatuses = db.tbl_announcement_status.Select(x => new { x.announcementStatusID, x.statusName }).ToList();
+                    var allAnnouncements = db.tbl_announcements.Select(x => new { x.announcementStatusID }).ToList();
+                    var membershipLabels = statuses.Select(x => x.statusName).ToList();
+                    var membershipTotals = statuses.Select(st => members.Count(m => m.membershipStatusID == st.membershipStatusID)).ToList();
+                    if (membershipTotals.Sum() < members.Count)
+                    {
+                        membershipLabels.Add("Unknown status");
+                        membershipTotals.Add(members.Count - membershipTotals.Sum());
+                    }
+
+                    var announcementLabels = announcementStatuses.Select(x => x.statusName).ToList();
+                    var announcementTotals = announcementStatuses.Select(st => allAnnouncements.Count(a =>
+                        a.announcementStatusID == st.announcementStatusID)).ToList();
+                    if (announcementTotals.Sum() < allAnnouncements.Count)
+                    {
+                        announcementLabels.Add("Unknown status");
+                        announcementTotals.Add(allAnnouncements.Count - announcementTotals.Sum());
+                    }
+
+
+                    var membershipModel = new DonutModel()
+                    {
+                        DonutLabels = membershipLabels,
+                        DonutData = membershipTotals
+                    };
+
+                    var announcementModel = new DonutModel()
+                    {
+                        DonutLabels = announcementLabels,
+                        DonutData = announcementTotals
+                    };
+
+                    return Json(new
+                    {
+                        Membership = membershipModel,
+                        Announcement = announcementModel
+                    }, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError(ex.ToString());
+                return Error("Unable to load dashboard data. Check database records and date values.", 500);
+            }
+        }
+
+        [HttpPost]
+        public JsonResult SaveDashboardChart(TblDashboardChartsModel chart)
+        {
+            if (!ValidToken()) return Error("Refresh the page and try again.");
+            try
+            {
+                using (var db = new OrgConnectContext())
+                {
+                    if (!IsAdmin(db)) return Error("Administrator access required.", 403);
+                    if (chart == null || chart.chartID < 0 ||
+                        !ValidText(chart.chartTitle, 50) || !ValidText(chart.chartDescription, 100))
+                        return Error("Enter a chart title (50) and description (100).");
+                    if (!new[] { "bar", "line", "doughnut" }.Contains(chart.chartType))
+                        return Error("Select a valid chart type.");
+                    if (!new[] { "committee", "activeCommittee", "registration", "membership", "position", "announcement" }.Contains(chart.chartSource))
+                        return Error("Select a valid data source.");
+
+                    var data = db.tbl_dashboard_charts.Find(chart.chartID);
+                    bool isNew = chart.chartID == 0;
+                    if (isNew)
+                    {
+                        data = new TblDashboardChartsModel { createdAt = DateTime.Now };
+                        db.tbl_dashboard_charts.Add(data);
+                    }
+                    else if (data == null)
+                        return Error("Chart not found.", 404);
+
+                    data.chartTitle = chart.chartTitle.Trim();
+                    data.chartDescription = chart.chartDescription.Trim();
+                    data.chartType = chart.chartType;
+                    data.chartSource = chart.chartSource;
+                    data.updatedAt = DateTime.Now;
+                    AddLog(db, isNew ? "Added dashboard chart" : "Updated dashboard chart #" + data.chartID);
+
+                    return Json(new
+                    {
+                        Success = true,
+                        Chart = new { data.chartID, data.chartTitle, data.chartDescription, data.chartType, data.chartSource }
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError(ex.ToString());
+                return Error("Unable to save chart.", 500);
+            }
+        }
+
+        [HttpPost]
+        public JsonResult RemoveDashboardChart(int chartID)
+        {
+            if (!ValidToken()) return Error("Refresh the page and try again.");
+            try
+            {
+                using (var db = new OrgConnectContext())
+                {
+                    if (!IsAdmin(db)) return Error("Administrator access required.", 403);
+                    var chart = db.tbl_dashboard_charts.Find(chartID);
+                    if (chart == null) return Error("Chart not found.", 404);
+                    db.tbl_dashboard_charts.Remove(chart);
+                    AddLog(db, "Deleted dashboard chart #" + chartID);
+                    return Json(new { Success = true });
+                }
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError(ex.ToString());
+                return Error("Unable to delete chart.", 500);
+            }
+        }
+
+        [HttpGet]
         public JsonResult GetDashboardData(int year = 0)
         {
             try
@@ -831,13 +1087,8 @@ namespace OrgConnect.Controllers
                     var committees = db.tbl_committees.Select(x => new { x.committeeID, x.committeeName, x.isActive }).ToList();
                     var positions = db.tbl_positions.Select(x => new { x.positionID, x.positionName }).ToList();
                     var statuses = db.tbl_membership_status.Select(x => new { x.membershipStatusID, x.statusName }).ToList();
-                    var announcementStatuses = db.tbl_announcement_status.Select(x => new { x.announcementStatusID, x.statusName }).ToList();
-                    var allAnnouncements = db.tbl_announcements.Select(x => new { x.announcementStatusID }).ToList();
                     var assignments = db.tbl_committee_positions.Select(x => new { x.committeePositionID, x.committeeID, x.positionID, x.hasAdminAccess, x.isActive }).ToList();
                     var activeStatusIDs = statuses.Where(x => x.statusName == "Active").Select(x => x.membershipStatusID).ToList();
-                    var publishedIDs = announcementStatuses.Where(x => x.statusName == "Published").Select(x => x.announcementStatusID).ToList();
-                    var draftIDs = announcementStatuses.Where(x => x.statusName == "Draft").Select(x => x.announcementStatusID).ToList();
-
                     var committeeRows = (from c in committees
                                          let assignmentIDs = assignments.Where(a => a.committeeID == c.committeeID).Select(a => a.committeePositionID).ToList()
                                          select new
@@ -875,70 +1126,25 @@ namespace OrgConnect.Controllers
                                                 a.createdAt
                                             }).ToList();
 
-                    var committeeLabels = committeeRows.Select(x => x.Name).ToList();
-                    var committeeTotals = committeeRows.Select(x => x.Total).ToList();
-                    var committeeActive = committeeRows.Select(x => x.Active).ToList();
-                    int activeMembers = members.Count(m => activeStatusIDs.Contains(m.membershipStatusID));
-                    if (committeeTotals.Sum() < members.Count)
-                    {
-                        committeeLabels.Add("Unknown committee");
-                        committeeTotals.Add(members.Count - committeeTotals.Sum());
-                        committeeActive.Add(activeMembers - committeeActive.Sum());
-                    }
 
-                    var membershipLabels = statuses.Select(x => x.statusName).ToList();
-                    var membershipTotals = statuses.Select(st => members.Count(m => m.membershipStatusID == st.membershipStatusID)).ToList();
-                    if (membershipTotals.Sum() < members.Count)
-                    {
-                        membershipLabels.Add("Unknown status");
-                        membershipTotals.Add(members.Count - membershipTotals.Sum());
-                    }
-
-                    var positionLabels = positions.Select(x => x.positionName).ToList();
-                    var positionTotals = positions.Select(p => members.Count(m => assignments.Any(a =>
-                        a.committeePositionID == m.committeePositionID && a.positionID == p.positionID))).ToList();
-                    if (positionTotals.Sum() < members.Count)
-                    {
-                        positionLabels.Add("Unknown position");
-                        positionTotals.Add(members.Count - positionTotals.Sum());
-                    }
-
-                    var announcementLabels = announcementStatuses.Select(x => x.statusName).ToList();
-                    var announcementTotals = announcementStatuses.Select(st => allAnnouncements.Count(a =>
-                        a.announcementStatusID == st.announcementStatusID)).ToList();
-                    if (announcementTotals.Sum() < allAnnouncements.Count)
-                    {
-                        announcementLabels.Add("Unknown status");
-                        announcementTotals.Add(allAnnouncements.Count - announcementTotals.Sum());
-                    }
+                    var chartSettings = db.tbl_dashboard_charts.OrderBy(x => x.chartID)
+                        .Select(x => new
+                        {
+                            x.chartID,
+                            x.chartTitle,
+                            x.chartDescription,
+                            x.chartType,
+                            x.chartSource
+                        }).ToList();
 
                     return Json(new
                     {
-                        Cards = new
-                        {
-                            TotalMembers = members.Count,
-                            ActiveMembers = activeMembers,
-                            TotalCommittees = committees.Count,
-                            TotalPositions = positions.Count,
-                            Published = allAnnouncements.Count(a => publishedIDs.Contains(a.announcementStatusID)),
-                            Draft = allAnnouncements.Count(a => draftIDs.Contains(a.announcementStatusID))
-                        },
+                        ChartSettings = chartSettings,
                         RecentMembers = memberRows.OrderByDescending(m => m.CreatedAt).Select(m => new
                         { m.MemberID, m.FName, m.LName, m.Username, m.Committee, m.Position, m.Status, m.CreatedAt }).ToList(),
                         Committees = committeeRows,
                         Positions = positionRows,
                         Announcements = announcementRows,
-                        CommitteeLabels = committeeLabels,
-                        CommitteeTotals = committeeTotals,
-                        CommitteeActive = committeeActive,
-                        MonthLabels = Enumerable.Range(1, 12).Select(m => CultureInfo.InvariantCulture.DateTimeFormat.GetAbbreviatedMonthName(m)),
-                        MonthTotals = Enumerable.Range(1, 12).Select(m => members.Count(x => ((DateTime?)x.createdAt).HasValue && ((DateTime?)x.createdAt).Value.Year == year && ((DateTime?)x.createdAt).Value.Month == m)),
-                        MembershipLabels = membershipLabels,
-                        MembershipTotals = membershipTotals,
-                        PositionLabels = positionLabels,
-                        PositionTotals = positionTotals,
-                        AnnouncementLabels = announcementLabels,
-                        AnnouncementTotals = announcementTotals,
                         Years = members.Select(m => (DateTime?)m.createdAt)
                             .Where(d => d.HasValue).Select(d => d.Value.Year)
                             .Where(y => y >= 1900 && y <= DateTime.Now.Year)

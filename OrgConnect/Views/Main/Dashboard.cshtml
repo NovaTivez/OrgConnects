@@ -62,41 +62,75 @@
     <div class="dashboard-meta" ng-show="dashboard">
         <span class="metric-note">Active memberships count the membership status, not account access.</span>
     </div>
-    <div class="dashboard-heading analytics-heading">
-        <h2>Analytics</h2>
-        <div class="cms-tabs analytics-tabs" role="group" aria-label="Analytics categories">
-            <button type="button" ng-class="{selected:analyticsTab==='membership'}" ng-attr-aria-pressed="{{analyticsTab==='membership'}}" ng-click="changeAnalyticsFunc('membership')">Membership</button>
-            <button type="button" ng-class="{selected:analyticsTab==='registrations'}" ng-attr-aria-pressed="{{analyticsTab==='registrations'}}" ng-click="changeAnalyticsFunc('registrations')">Registration &amp; status</button>
-            <button type="button" ng-class="{selected:analyticsTab==='organization'}" ng-attr-aria-pressed="{{analyticsTab==='organization'}}" ng-click="changeAnalyticsFunc('organization')">Organization</button>
+    <section class="dashboard-chart-manager" aria-label="Analytics">
+        <div class="dashboard-heading analytics-heading">
+            <h2>Analytics</h2>
+            <button type="button" class="site-button" ng-click="openChartEditorFunc()" ng-disabled="!dashboard || dashboardLoading || chartSaving || chartEditorOpen"><i class="material-icons" aria-hidden="true">add</i> Add Chart</button>
         </div>
-    </div>
-    <div class="chart-grid membership-charts" ng-show="analyticsTab==='membership'">
-        <div class="admin-card">
-            <h5>Committee distribution</h5><p class="chart-caption">All assigned memberships by committee</p>
-            <p class="chart-empty" ng-if="dashboard && !dashboard.Cards.TotalMembers">No member records yet.</p>
-            <div class="chart-box committee-chart" ng-style="{height: committeeChartHeightFunc()}" ng-show="dashboard && dashboard.Cards.TotalMembers"><canvas id="committeeChart" role="img" aria-label="Committee distribution"></canvas></div>
+        <div class="chart-toolbar" ng-show="dashboard">
+            <div class="cms-tabs analytics-tabs" role="group" aria-label="Analytics categories">
+                <button type="button" ng-class="{selected:analyticsTab==='membership'}" ng-click="changeAnalyticsFunc('membership')" ng-attr-aria-pressed="{{analyticsTab==='membership'}}">Membership</button>
+                <button type="button" ng-class="{selected:analyticsTab==='registrations'}" ng-click="changeAnalyticsFunc('registrations')" ng-attr-aria-pressed="{{analyticsTab==='registrations'}}">Registration &amp; status</button>
+                <button type="button" ng-class="{selected:analyticsTab==='organization'}" ng-click="changeAnalyticsFunc('organization')" ng-attr-aria-pressed="{{analyticsTab==='organization'}}">Organization</button>
+            </div>
+            <div class="chart-year" ng-show="analyticsTab==='registrations'">
+                <label for="dashboardYear">Registration year</label>
+                <select id="dashboardYear" class="browser-default year-select" ng-model="dashboardYear" ng-options="y for y in dashboard.Years" ng-change="loadDashboardFunc()" ng-disabled="dashboardLoading || chartSaving"></select>
+            </div>
         </div>
-        <div class="admin-card">
-            <h5>Active by committee</h5><p class="chart-caption">Members with active membership status</p>
-            <p class="chart-empty" ng-if="dashboard && !dashboard.Cards.TotalMembers">No member records yet.</p>
-            <div class="chart-box committee-chart" ng-style="{height: committeeChartHeightFunc()}" ng-show="dashboard && dashboard.Cards.TotalMembers"><canvas id="activeCommitteeChart" role="img" aria-label="Active by committee"></canvas></div>
+        <p class="notice-panel" role="alert" ng-if="chartError">{{chartError}}</p>
+        <p class="chart-feedback" role="status" ng-if="chartMessage">{{chartMessage}}</p>
+        <div class="admin-card dashboard-chart-editor" ng-if="chartEditorOpen">
+            <h5>{{dashboardChartFormData.chartID ? 'Edit Chart' : 'Add Chart'}}</h5>
+            <form name="dashboardChartForm" ng-submit="dashboardChartForm.$valid &amp;&amp; saveChartFunc()" novalidate>
+                <div class="chart-form-grid">
+                    <div class="chart-field">
+                        <label for="dashboardChartTitle">Chart title</label>
+                        <input id="dashboardChartTitle" type="text" ng-model="dashboardChartFormData.chartTitle" maxlength="50" required ng-disabled="chartSaving" />
+                    </div>
+                    <div class="chart-field">
+                        <label for="dashboardChartDescription">Description</label>
+                        <input id="dashboardChartDescription" type="text" ng-model="dashboardChartFormData.chartDescription" maxlength="100" required ng-disabled="chartSaving" />
+                    </div>
+                    <div class="chart-field">
+                        <label for="dashboardChartType">Chart type</label>
+                        <select id="dashboardChartType" class="browser-default" ng-model="dashboardChartFormData.chartType" ng-options="t.value as t.label for t in chartTypes" required ng-disabled="chartSaving"></select>
+                    </div>
+                    <div class="chart-field">
+                        <label for="dashboardChartSource">Data source</label>
+                        <select id="dashboardChartSource" class="browser-default" ng-model="dashboardChartFormData.chartSource" ng-options="s.value as s.label for s in chartSources" required ng-disabled="chartSaving"></select>
+                    </div>
+                </div>
+                <div class="admin-actions">
+                    <button type="submit" class="site-button" ng-disabled="dashboardChartForm.$invalid || chartSaving || dashboardLoading">{{chartSaving ? 'Saving...' : 'Save Chart'}}</button>
+                    <button type="button" class="btn-flat" ng-click="closeChartEditorFunc()" ng-disabled="chartSaving">Cancel</button>
+                </div>
+            </form>
         </div>
-    </div>
-    <div class="chart-grid trend-charts" ng-show="analyticsTab==='registrations'">
-        <div class="admin-card">
-            <div class="dashboard-heading chart-title-row"><div><h5>Monthly registrations</h5><p class="chart-caption">New member records by month</p></div><div><label for="dashboardYear">Year</label><select id="dashboardYear" class="browser-default year-select" ng-model="dashboardYear" ng-options="y for y in dashboard.Years" ng-change="loadDashboardFunc()"></select></div></div>
-            <div class="chart-box"><canvas id="monthChart" role="img" aria-label="Monthly registrations"></canvas></div>
+        <div class="admin-card chart-no-records" ng-if="dashboard &amp;&amp; !visibleCharts.length">
+            <i class="material-icons" aria-hidden="true">insert_chart_outlined</i>
+            <p>No charts in this view.</p>
+            <button type="button" class="directory-button edit-button" ng-click="openChartEditorFunc()" ng-disabled="dashboardLoading || chartSaving || chartEditorOpen">Add Chart</button>
         </div>
-        <div class="admin-card">
-            <h5>Membership breakdown</h5><p class="chart-caption">Distribution of registered members</p>
-            <p class="chart-empty" ng-if="dashboard && !dashboard.Cards.TotalMembers">No member records yet.</p>
-            <div class="chart-box" ng-show="dashboard && dashboard.Cards.TotalMembers"><canvas id="statusChart" role="img" aria-label="Membership status distribution"></canvas></div>
+        <div class="chart-grid dynamic-chart-grid">
+            <article class="admin-card" ng-repeat="chart in visibleCharts track by chart.chartID">
+                <div class="chart-card-heading">
+                    <div class="chart-card-copy">
+                        <h5>{{chart.chartTitle}}</h5>
+                        <p class="chart-caption">{{chart.chartDescription}}</p>
+                    </div>
+                    <div class="directory-actions chart-card-actions">
+                        <button type="button" class="directory-button edit-button" ng-click="openChartEditorFunc(chart)" ng-disabled="dashboardLoading || chartSaving || chartEditorOpen" ng-attr-aria-label="Edit {{chart.chartTitle}}"><i class="material-icons" aria-hidden="true">edit</i> Edit</button>
+                        <button type="button" class="directory-button delete-button" ng-click="deleteChartFunc(chart)" ng-disabled="dashboardLoading || chartSaving || chartEditorOpen" ng-attr-aria-label="Delete {{chart.chartTitle}}"><i class="material-icons" aria-hidden="true">delete</i> Delete</button>
+                    </div>
+                </div>
+                <div class="chart-box" ng-style="{height: chartHeightFunc(chart)}" ng-show="chartHasValuesFunc(chart)">
+                    <canvas ng-attr-id="dashboardChart-{{chart.chartID}}" role="img" ng-attr-aria-label="{{chart.chartTitle}}"></canvas>
+                </div>
+                <p class="chart-empty" ng-if="!chartHasValuesFunc(chart)">No records for this data source.</p>
+            </article>
         </div>
-    </div>
-    <div class="chart-grid" ng-show="analyticsTab==='organization'">
-        <div class="admin-card"><h5>Position assignments</h5><p class="chart-caption">Membership by assigned position</p><p class="chart-empty" ng-if="dashboard && !dashboard.Cards.TotalMembers">No member records yet.</p><div class="chart-box" ng-show="dashboard && dashboard.Cards.TotalMembers"><canvas id="positionChart" role="img" aria-label="Position assignments"></canvas></div></div>
-        <div class="admin-card"><h5>Publication breakdown</h5><p class="chart-caption">Distribution of announcement records</p><p class="chart-empty" ng-if="dashboard && !dashboard.Announcements.length">No announcements yet.</p><div class="chart-box" ng-show="dashboard && dashboard.Announcements.length"><canvas id="announcementChart" role="img" aria-label="Announcement status distribution"></canvas></div></div>
-    </div>
+    </section>
     <div class="dashboard-heading records-heading"><h2>Record directory</h2></div>
     <div class="admin-card records-panel" ng-show="dashboard">
         <div class="dashboard-heading">

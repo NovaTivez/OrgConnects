@@ -57,6 +57,21 @@
     this.GetCMSDataFunc = function () {
         return $http.get("/Main/GetCMSData", { timeout: 30000 });
     };
+    this.SaveDashboardChartFunc = function (chart) {
+        return $http.post("/Main/SaveDashboardChart", chart);
+    };
+    this.RemoveDashboardChartFunc = function (chartID) {
+        return $http.post("/Main/RemoveDashboardChart", { chartID: chartID });
+    };
+    this.GetCardDataFunc = function () {
+        return $http.get("/Main/GetCardData", { timeout: 30000 });
+    };
+    this.DashboardBarDataFunc = function (year) {
+        return $http.get("/Main/DashboardBarData", { params: { year: year }, timeout: 30000 });
+    };
+    this.DashboardDonutDataFunc = function () {
+        return $http.get("/Main/DashboardDonutData", { timeout: 30000 });
+    };
     this.GetDashboardDataFunc = function (year) {
         return $http.get("/Main/GetDashboardData", { params: { year: year }, timeout: 30000 });
     };
