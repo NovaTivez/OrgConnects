@@ -384,7 +384,11 @@ namespace OrgConnect.Controllers
                     };
                     db.tbl_members.Add(memberData);
                     db.SaveChanges();
-                    if (admin) AddLog(db, "Created member " + memberData.memberCode);
+                    if (admin)
+                    {
+                        AddLog(db, "Created member " + memberData.memberCode);
+                        db.SaveChanges();
+                    }
                     transaction.Commit();
                     return admin ? Json(GetMemberData(db)) : Json(new { Success = true });
                 }
@@ -419,6 +423,7 @@ namespace OrgConnect.Controllers
                     m.lastName = umodel.LName; m.contactNumber = umodel.ContactNumber; m.committeePositionID = assignment;
                     m.membershipStatusID = status.membershipStatusID; m.updatedAt = DateTime.Now;
                     AddLog(db, "Updated member " + m.memberCode);
+                    db.SaveChanges();
                     return Json(GetMemberData(db));
                 }
             }
@@ -457,6 +462,7 @@ namespace OrgConnect.Controllers
                         db.SaveChanges();
                         db.tbl_users.Remove(u);
                         AddLog(db, "Deleted member " + code);
+                        db.SaveChanges();
                         var rows = GetMemberData(db);
                         transaction.Commit();
                         return Json(rows);
@@ -480,7 +486,6 @@ namespace OrgConnect.Controllers
                 createdAt = now,
                 updatedAt = now
             });
-            db.SaveChanges();
         }
 
         public JsonResult GetMembershipStatuses()
@@ -507,8 +512,10 @@ namespace OrgConnect.Controllers
                         Pages = db.tbl_content_pages.Where(x => x.pageKey == "home" || x.pageKey == "about")
                             .Select(x => new { x.pageKey, x.pageTitle, x.pageContent }).ToList(),
                         Announcements = (from a in db.tbl_announcements
-                                         join st in db.tbl_announcement_status on a.announcementStatusID equals st.announcementStatusID
-                                         join u in db.tbl_users on a.createdBy equals u.userID
+                                         join st in db.tbl_announcement_status on a.announcementStatusID equals st.announcementStatusID into statusGroup
+                                         from st in statusGroup.DefaultIfEmpty()
+                                         join u in db.tbl_users on a.createdBy equals u.userID into userGroup
+                                         from u in userGroup.DefaultIfEmpty()
                                          orderby a.announcementID descending
                                          select new
                                          {
@@ -516,8 +523,8 @@ namespace OrgConnect.Controllers
                                              a.title,
                                              a.message,
                                              a.announcementStatusID,
-                                             st.statusName,
-                                             Author = u.username,
+                                             statusName = st == null ? "Unknown" : st.statusName,
+                                             Author = u == null ? "Unknown" : u.username,
                                              a.publishedAt
                                          }).ToList(),
                         AnnouncementStatuses = db.tbl_announcement_status.Select(x => new { x.announcementStatusID, x.statusName }).ToList(),
@@ -552,9 +559,10 @@ namespace OrgConnect.Controllers
                             EndTime = settings.officeEndTime.ToString(@"hh\:mm")
                         },
                         Logs = (from l in db.tbl_activity_logs
-                                join u in db.tbl_users on l.userID equals u.userID
+                                join u in db.tbl_users on l.userID equals u.userID into userGroup
+                                from u in userGroup.DefaultIfEmpty()
                                 orderby l.logID descending
-                                select new { l.logID, u.username, l.actionDescription, l.createdAt }).Take(100).ToList()
+                                select new { l.logID, username = u == null ? "Unknown" : u.username, l.actionDescription, l.createdAt }).Take(100).ToList()
                     }, JsonRequestBehavior.AllowGet);
                 }
             }
@@ -584,6 +592,7 @@ namespace OrgConnect.Controllers
                 data.pageTitle = page.pageTitle; data.pageContent = page.pageContent;
                 data.updatedBy = CurrentUserID(); data.updatedAt = DateTime.Now;
                 AddLog(db, "Updated " + page.pageKey + " page");
+                db.SaveChanges();
                 return Json(new { Success = true });
             }
         }
@@ -613,6 +622,7 @@ namespace OrgConnect.Controllers
                 data.title = announcement.title; data.message = announcement.message;
                 data.announcementStatusID = status.announcementStatusID; data.updatedAt = DateTime.Now;
                 AddLog(db, "Saved announcement: " + data.title);
+                db.SaveChanges();
                 return Json(new { Success = true });
             }
         }
@@ -648,6 +658,7 @@ namespace OrgConnect.Controllers
                 data.committeeName = committee.committeeName; data.committeeDescription = committee.committeeDescription;
                 data.isActive = committee.isActive == 1 ? 1 : 0; data.updatedAt = DateTime.Now;
                 AddLog(db, "Saved committee: " + data.committeeName);
+                db.SaveChanges();
                 return Json(new { Success = true });
             }
         }
@@ -675,6 +686,7 @@ namespace OrgConnect.Controllers
                 data.positionName = position.positionName; data.positionDescription = position.positionDescription;
                 data.updatedAt = DateTime.Now;
                 AddLog(db, "Saved position: " + data.positionName);
+                db.SaveChanges();
                 return Json(new { Success = true });
             }
         }
@@ -723,6 +735,7 @@ namespace OrgConnect.Controllers
                 data.hasAdminAccess = executive && assignment.hasAdminAccess == 1 ? 1 : 0;
                 data.isActive = assignment.isActive == 1 ? 1 : 0; data.updatedAt = DateTime.Now;
                 AddLog(db, "Saved assignment: " + committee.committeeName + " / " + position.positionName);
+                db.SaveChanges();
                 return Json(new { Success = true });
             }
         }
@@ -775,6 +788,7 @@ namespace OrgConnect.Controllers
                         AddLog(db, "Deleted assignment: " + id);
                     }
                     else return Error("Invalid record type.");
+                    db.SaveChanges();
                     return Json(new { Success = true });
                 }
             }
@@ -814,6 +828,7 @@ namespace OrgConnect.Controllers
                 data.officeEndDay = settings.officeEndDay; data.officeStartTime = start; data.officeEndTime = end;
                 data.updatedBy = CurrentUserID(); data.updatedAt = DateTime.Now;
                 AddLog(db, "Updated organization settings");
+                db.SaveChanges();
                 return Json(new { Success = true });
             }
         }
@@ -833,7 +848,6 @@ namespace OrgConnect.Controllers
                     var activeStatusIDs = statuses.Where(x => x.statusName == "Active").Select(x => x.membershipStatusID).ToList();
                     var publishedIDs = announcementStatuses.Where(x => x.statusName == "Published").Select(x => x.announcementStatusID).ToList();
                     var draftIDs = announcementStatuses.Where(x => x.statusName == "Draft").Select(x => x.announcementStatusID).ToList();
-
 
                     var cardModel = new CardModels()
                     {
@@ -901,8 +915,6 @@ namespace OrgConnect.Controllers
                         positionTotals.Add(members.Count - positionTotals.Sum());
                     }
 
-
-                   
                     var committeeModel = new BarModel()
                     {
                         BarLabel = committeeLabels,
@@ -975,7 +987,6 @@ namespace OrgConnect.Controllers
                         announcementTotals.Add(allAnnouncements.Count - announcementTotals.Sum());
                     }
 
-
                     var membershipModel = new DonutModel()
                     {
                         DonutLabels = membershipLabels,
@@ -1035,6 +1046,7 @@ namespace OrgConnect.Controllers
                     data.chartSource = chart.chartSource;
                     data.updatedAt = DateTime.Now;
                     AddLog(db, isNew ? "Added dashboard chart" : "Updated dashboard chart #" + data.chartID);
+                    db.SaveChanges();
 
                     return Json(new
                     {
@@ -1063,6 +1075,7 @@ namespace OrgConnect.Controllers
                     if (chart == null) return Error("Chart not found.", 404);
                     db.tbl_dashboard_charts.Remove(chart);
                     AddLog(db, "Deleted dashboard chart #" + chartID);
+                    db.SaveChanges();
                     return Json(new { Success = true });
                 }
             }
@@ -1126,7 +1139,6 @@ namespace OrgConnect.Controllers
                                                 a.publishedAt,
                                                 a.createdAt
                                             }).ToList();
-
 
                     var chartSettings = db.tbl_dashboard_charts.OrderBy(x => x.chartID)
                         .Select(x => new

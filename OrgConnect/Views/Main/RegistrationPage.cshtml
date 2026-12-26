@@ -30,10 +30,10 @@
                 <button type="button" class="site-button" ng-click="openMemberEditorFunc(registrationForm)" ng-disabled="optionsLoading || isSaving"><i class="material-icons">person_add</i>Add Member</button>
             </div>
 
-            <div class="admin-filters member-filter-bar" role="group" aria-label="Membership filters">
+            <div class="org-table-filters" data-table-filters="memberTable" role="group" aria-label="Membership filters">
 
-                <div class="member-filter-field"><label for="memberCommitteeFilter">Committee</label><select id="memberCommitteeFilter" class="browser-default" ng-model="committeeFilter" ng-change="filterMembersFunc()"><option value="">All committees</option><option ng-repeat="c in memberCommitteeOptionsFunc() track by c" value="{{c}}">{{c}}</option></select></div>
-                <div class="member-filter-field"><label for="memberStatusFilter">Membership status</label><select id="memberStatusFilter" class="browser-default" ng-model="statusFilter" ng-change="filterMembersFunc()"><option value="">All statuses</option><option ng-repeat="s in memberStatuses track by s.membershipStatusID" value="{{s.statusName}}">{{s.statusName}}</option></select></div>
+                <div class="org-filter-field"><label for="memberCommitteeFilter">Committee</label><select id="memberCommitteeFilter" class="browser-default" ng-model="committeeFilter" ng-change="filterMembersFunc()"><option value="">All committees</option><option ng-repeat="c in memberCommitteeOptionsFunc() track by c" value="{{c}}">{{c}}</option></select></div>
+                <div class="org-filter-field"><label for="memberStatusFilter">Membership status</label><select id="memberStatusFilter" class="browser-default" ng-model="statusFilter" ng-change="filterMembersFunc()"><option value="">All statuses</option><option ng-repeat="s in memberStatuses track by s.membershipStatusID" value="{{s.statusName}}">{{s.statusName}}</option></select></div>
             </div>
             <div class="directory-table-wrap" ng-if="memberTableReady">
                 <table class="directory-table org-datatable has-actions" id="memberTable">

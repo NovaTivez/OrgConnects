@@ -196,7 +196,7 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
             select.focus();
         }
         angular.forEach(table.tHead.rows[0].cells, function (header, index) {
-         
+
             if (table.classList.contains("has-actions") && index === table.tHead.rows[0].cells.length - 1) return;
             var title = dataTable.column(index).title().trim();
             var menu = document.createElement("button");
@@ -233,6 +233,25 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
         });
     }
 
+    // Place the existing Angular filters beside DataTables search.
+    function attachTableFilters(table, dataTable) {
+        if (!table.id) return;
+        var filters = document.querySelector('[data-table-filters="' + table.id + '"]');
+        if (!filters) return;
+        var search = dataTable.table().container().querySelector(".dt-search");
+        if (!search) return;
+
+        // Restore the original position before DataTables destroys its wrapper.
+        var placeholder = document.createComment("Table filters");
+        filters.parentNode.insertBefore(placeholder, filters);
+        var start = search.parentNode;
+        start.parentNode.classList.add("org-table-toolbar");
+        start.appendChild(filters);
+        dataTable.one("destroy", function () {
+            if (placeholder.parentNode) placeholder.parentNode.replaceChild(filters, placeholder);
+        });
+    }
+
     function initTables() {
         $timeout(function () {
             if (typeof DataTable === "undefined") return;
@@ -262,6 +281,7 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
                     options.columnDefs.unshift({ targets: -1, orderable: false, searchable: false });
                 }
                 var dataTable = new DataTable(table, options);
+                attachTableFilters(table, dataTable);
                 addColumnFilters(table, dataTable);
                 if (table.id === "memberTable") $scope.filterMembersFunc();
                 if (table.id === "announcementTable") $scope.filterAnnouncementsFunc();
@@ -872,7 +892,7 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
     $scope.announcementFilter = { status: "" };
     $scope.cmsFilters = { committees: "", positions: "", assignments: "" };
     $scope.cmsTablesReady = false;
-   
+
     $scope.settingsTime = {};
     $scope.toTimeInputFunc = function (value) {
         if (!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(value || "")) return null;
@@ -911,7 +931,7 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
             $scope.cmsFilters = { committees: "", positions: "", assignments: "" };
             $timeout(function () {
                 $scope.cms = returnedData.data;
-            
+
                 angular.forEach($scope.cms.Positions, function (position) {
                     position.assignmentStatus = $scope.cms.Assignments.some(function (assignment) {
                         return assignment.positionID === position.positionID;
@@ -990,8 +1010,12 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
     $scope.saveCMSFunc = function (name, data) {
         if ($scope.cmsSaving || $scope.cmsLoading) return;
         $scope.cmsSaving = true;
-        OrgConnectService["Save" + name + "Func"](data).then(function () {
+        OrgConnectService["Save" + name + "Func"](data).then(function (returnedData) {
             $scope.cmsSaving = false;
+            if (!returnedData.data || !returnedData.data.Success) {
+                $scope.SweetAlertError("Could not save the record.");
+                return;
+            }
             $scope.SweetAlertSuccess("Changes saved.");
             $scope.closeCMSEditorFunc();
             $scope.loadCMSFunc();
@@ -1002,8 +1026,12 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
         confirmDelete(type).then(function (result) {
             if (!result.isConfirmed || $scope.cmsSaving || $scope.cmsLoading) return;
             $scope.cmsSaving = true;
-            OrgConnectService.RemoveCMSRecordFunc(type, id).then(function () {
+            OrgConnectService.RemoveCMSRecordFunc(type, id).then(function (returnedData) {
                 $scope.cmsSaving = false;
+                if (!returnedData.data || !returnedData.data.Success) {
+                    $scope.SweetAlertError("Could not delete the record.");
+                    return;
+                }
                 $scope.closeCMSEditorFunc();
                 $scope.SweetAlertSuccess("Deleted.");
                 $scope.loadCMSFunc();
@@ -1276,7 +1304,7 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
                 $scope.dashboardError = "The server did not return dashboard data. Sign in again or retry.";
                 return;
             }
-            // Use the card, bar and doughnut models returned by the server.
+
             records.Cards = cards;
             records.CommitteeLabels = bars.Committee.BarLabel;
             records.CommitteeTotals = bars.Committee.BarData[0];

@@ -65,12 +65,14 @@
             <div class="directory-header admin-section-banner">
                 <div class="admin-heading-group"><div><h5>Publication records</h5><p>Manage drafts and published updates.</p></div></div><button type="button" class="site-button" ng-click="openCMSEditorFunc('announcementFormData')" ng-disabled="cmsSaving || cmsLoading"><i class="material-icons">add</i>Add Announcement</button>
             </div>
-            <div class="cms-filter cms-table-filter">
-                <label for="announcementFilter">Publication status</label>
-                <select id="announcementFilter" class="browser-default" ng-model="announcementFilter.status" ng-change="filterAnnouncementsFunc()">
-                    <option value="">All statuses</option>
-                    <option ng-repeat="s in cms.AnnouncementStatuses track by s.announcementStatusID" value="{{s.statusName}}">{{s.statusName}}</option>
-                </select>
+            <div class="org-table-filters" data-table-filters="announcementTable" role="group" aria-label="Record filters">
+                <div class="org-filter-field">
+                    <label for="announcementFilter">Publication status</label>
+                    <select id="announcementFilter" class="browser-default" ng-model="announcementFilter.status" ng-change="filterAnnouncementsFunc()">
+                        <option value="">All statuses</option>
+                        <option ng-repeat="s in cms.AnnouncementStatuses track by s.announcementStatusID" value="{{s.statusName}}">{{s.statusName}}</option>
+                    </select>
+                </div>
             </div>
             <div class="table-scroll" ng-if="cmsTablesReady">
                 <table id="announcementTable" class="org-datatable has-actions">
@@ -107,13 +109,15 @@
         <div class="cms-tabs committee-tabs" role="group" aria-label="Committee and position records"><button type="button" ng-class="{selected:committeeTab==='committees'}" ng-click="changeCommitteeTabFunc('committees')">Committees</button><button type="button" ng-class="{selected:committeeTab==='positions'}" ng-click="changeCommitteeTabFunc('positions')">Positions</button><button type="button" ng-class="{selected:committeeTab==='assignments'}" ng-click="changeCommitteeTabFunc('assignments')">Assignments</button></div>
         <div class="admin-card" ng-show="committeeTab==='committees'">
             <div class="directory-header"><h5>Committees</h5><button type="button" class="site-button" ng-click="openCMSEditorFunc('committeeFormData')" ng-disabled="cmsSaving || cmsLoading"><i class="material-icons">add</i>Add Committee</button></div>
-            <div class="cms-filter cms-table-filter">
-                <label for="cmsCommitteeFilter">Status</label>
-                <select id="cmsCommitteeFilter" class="browser-default" ng-model="cmsFilters.committees" ng-change="filterCMSStatusFunc('committees')">
-                    <option value="">All statuses</option>
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
-                </select>
+            <div class="org-table-filters" data-table-filters="committeeTable" role="group" aria-label="Record filters">
+                <div class="org-filter-field">
+                    <label for="cmsCommitteeFilter">Status</label>
+                    <select id="cmsCommitteeFilter" class="browser-default" ng-model="cmsFilters.committees" ng-change="filterCMSStatusFunc('committees')">
+                        <option value="">All statuses</option>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
             </div>
             <div class="table-scroll" ng-if="cmsTablesReady">
                 <table id="committeeTable" class="org-datatable has-actions">
@@ -133,13 +137,15 @@
         </div>
         <div class="admin-card" ng-show="committeeTab==='positions'">
             <div class="directory-header"><h5>Positions</h5><button type="button" class="site-button" ng-click="openCMSEditorFunc('positionFormData')" ng-disabled="cmsSaving || cmsLoading"><i class="material-icons">add</i>Add Position</button></div>
-            <div class="cms-filter cms-table-filter">
-                <label for="cmsPositionFilter">Assignment status</label>
-                <select id="cmsPositionFilter" class="browser-default" ng-model="cmsFilters.positions" ng-change="filterCMSStatusFunc('positions')">
-                    <option value="">All statuses</option>
-                    <option value="Assigned">Assigned</option>
-                    <option value="Unassigned">Unassigned</option>
-                </select>
+            <div class="org-table-filters" data-table-filters="positionTable" role="group" aria-label="Record filters">
+                <div class="org-filter-field">
+                    <label for="cmsPositionFilter">Assignment status</label>
+                    <select id="cmsPositionFilter" class="browser-default" ng-model="cmsFilters.positions" ng-change="filterCMSStatusFunc('positions')">
+                        <option value="">All statuses</option>
+                        <option value="Assigned">Assigned</option>
+                        <option value="Unassigned">Unassigned</option>
+                    </select>
+                </div>
             </div>
             <div class="table-scroll" ng-if="cmsTablesReady">
                 <table id="positionTable" class="org-datatable has-actions">
@@ -158,13 +164,15 @@
         </div>
         <div class="admin-card" ng-show="committeeTab==='assignments'">
             <div class="directory-header"><div><h5>Committee-position assignments</h5><p class="admin-section-note">Manage available roles within each committee and their access.</p></div><button type="button" class="site-button" ng-click="openCMSEditorFunc('assignmentFormData')" ng-disabled="cmsSaving || cmsLoading"><i class="material-icons">add</i>Add Assignment</button></div>
-            <div class="cms-filter cms-table-filter">
-                <label for="cmsAssignmentFilter">Status</label>
-                <select id="cmsAssignmentFilter" class="browser-default" ng-model="cmsFilters.assignments" ng-change="filterCMSStatusFunc('assignments')">
-                    <option value="">All statuses</option>
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
-                </select>
+            <div class="org-table-filters" data-table-filters="assignmentTable" role="group" aria-label="Record filters">
+                <div class="org-filter-field">
+                    <label for="cmsAssignmentFilter">Status</label>
+                    <select id="cmsAssignmentFilter" class="browser-default" ng-model="cmsFilters.assignments" ng-change="filterCMSStatusFunc('assignments')">
+                        <option value="">All statuses</option>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
             </div>
             <div class="table-scroll" ng-if="cmsTablesReady">
                 <table id="assignmentTable" class="org-datatable has-actions">

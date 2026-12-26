@@ -6912,3 +6912,119 @@ table.org-datatable thead th {
         padding: 10px 12px;
     }
 }
+
+
+/* Unified search, filters and page-size toolbar */
+.org-table-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    min-width: 0;
+    margin: 10px 0;
+}
+
+.org-filter-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.org-table-filters .org-filter-field label {
+    display: inline-block;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.4;
+    margin: 0 !important;
+    white-space: nowrap;
+}
+
+.org-table-filters .org-filter-field select.browser-default {
+    display: block;
+    box-sizing: border-box;
+    width: 152px !important;
+    max-width: 100%;
+    min-width: 0;
+    height: 36px !important;
+    padding: 6px 10px !important;
+    margin: 0 !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 7px !important;
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    box-shadow: none !important;
+}
+
+.org-table-filters #memberCommitteeFilter {
+    width: 184px !important;
+}
+
+.org-table-filters #memberStatusFilter {
+    width: 132px !important;
+}
+
+.org-table-filters select:focus-visible {
+    outline: 2px solid #91b6ee;
+    outline-offset: 1px;
+}
+
+.dt-container .org-table-toolbar {
+    gap: 10px 16px;
+    margin: 10px 0 12px !important;
+}
+
+    .dt-container .org-table-toolbar .dt-layout-cell.dt-layout-start {
+        display: flex !important;
+        flex: 1 1 auto;
+        align-items: center;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 10px 16px;
+        min-width: 0;
+        margin: 0 !important;
+    }
+
+    .dt-container .org-table-toolbar .dt-layout-cell.dt-layout-end {
+        flex: 0 0 auto;
+        width: auto;
+        margin-left: auto !important;
+    }
+
+    .dt-container .org-table-toolbar .dt-search input.dt-input {
+        width: 192px !important;
+    }
+
+    .dt-container .org-table-toolbar .org-table-filters {
+        margin: 0;
+    }
+
+@media (max-width: 760px) {
+    .dt-container .org-table-toolbar .dt-layout-cell.dt-layout-start {
+        flex: 1 1 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .dt-container .org-table-toolbar .dt-search,
+    .org-table-filters,
+    .org-table-filters .org-filter-field {
+        width: 100%;
+    }
+
+        .dt-container .org-table-toolbar .dt-search input.dt-input {
+            flex: 1;
+            min-width: 0;
+            width: 100% !important;
+        }
+
+        .org-table-filters .org-filter-field select.browser-default,
+        .org-table-filters #memberCommitteeFilter,
+        .org-table-filters #memberStatusFilter {
+            flex: 1;
+            width: 0 !important;
+        }
+}
