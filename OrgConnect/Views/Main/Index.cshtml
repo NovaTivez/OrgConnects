@@ -6,11 +6,10 @@
     var announcements = (IEnumerable<OrgConnect.Models.Tables.TblAnnouncementsModel>)ViewBag.Announcements;
 }
 <div hidden data-org-page="Index">@Html.AntiForgeryToken()</div>
-<section class="home-hero">
-    <img class="hero-photo" src="@Url.Content("~/Content/Images/campus-members.png")" alt="University students collaborating at a campus activity" />
-    <div class="site-width hero-content">
+<section class="home-hero campus-hero">
+    <div class="hero-content">
         <div class="hero-copy">
-            <div class="hero-kicker"><i class="material-icons">groups</i> Student organization portal</div>
+            <div class="hero-kicker">Student organization portal</div>
             <h1>@ViewBag.WelcomeMessage</h1>
             <p class="site-lead">@ViewBag.WelcomeContent</p>
             <div class="site-actions">
@@ -19,17 +18,34 @@
                 <a class="site-button hero-secondary" href="" ng-click="navigateFunc('AboutPage')">Learn More</a>
             </div>
         </div>
-        <button type="button" class="hero-scroll" ng-click="scrollToSectionFunc('member-features')"><i class="material-icons">keyboard_arrow_down</i> Explore OrgConnect</button>
+        <div class="hero-visual">
+            <img class="hero-photo" src="@Url.Content("~/Content/Images/campus-members.png")" alt="University students collaborating at a campus activity" />
+            <button type="button" class="hero-scroll" ng-click="scrollToSectionFunc('member-features')"><i class="material-icons">keyboard_arrow_down</i> Explore OrgConnect</button>
+        </div>
     </div>
 </section>
 <section class="site-section pale-section home-features" id="member-features">
-    <div class="site-width">
-        <h2>Everything members need in one place</h2>
-        <p>Stay connected to the people and activities that make up your organization.</p>
-        <div class="feature-cards">
-            <article class="site-card"><i class="material-icons card-icon">person_add</i><h3>Member Registration</h3><p>Register for a membership account and choose an available committee and role.</p></article>
-            <article class="site-card"><i class="material-icons card-icon yellow-icon">campaign</i><h3>Organization Updates</h3><p>Read published announcements and important organization information.</p></article>
-            <article class="site-card"><i class="material-icons card-icon green-icon">groups</i><h3>Committees and Membership</h3><p>Log in to view your own membership profile and assigned committee.</p></article>
+    <div class="site-width home-feature-layout campus-features">
+        <div class="section-heading">
+            <h2>Everything members need in one place</h2>
+            <p>Stay connected to the people and activities that make up your organization.</p>
+        </div>
+        <div class="feature-cards campus-feature-row">
+            <article class="site-card member-feature">
+                <i class="material-icons card-icon" aria-hidden="true">person_add</i>
+                <h3>Member Registration</h3>
+                <p>Register for a membership account and choose an available committee and role.</p>
+            </article>
+            <article class="site-card member-feature">
+                <i class="material-icons card-icon yellow-icon" aria-hidden="true">campaign</i>
+                <h3>Organization Updates</h3>
+                <p>Read published announcements and important organization information.</p>
+            </article>
+            <article class="site-card member-feature">
+                <i class="material-icons card-icon" aria-hidden="true">groups</i>
+                <h3>Committees and Membership</h3>
+                <p>Log in to view your own membership profile and assigned committee.</p>
+            </article>
         </div>
     </div>
 </section>
@@ -41,7 +57,7 @@
         </div>
         @if (announcements.Any())
         {
-            <div class="feature-cards">
+            <div class="feature-cards campus-bulletin">
                 @foreach (var item in announcements)
                 {
                     <article class="site-card announcement-card"><small><i class="material-icons" aria-hidden="true">calendar_today</i>@(item.publishedAt.HasValue ? item.publishedAt.Value.ToString("MMMM d, yyyy") : "Published")</small><h3>@item.title</h3><p>@item.message</p></article>
@@ -54,14 +70,16 @@
 </section>
 <section class="site-section pale-section home-community">
     <div class="site-width split-layout">
-        <img class="site-photo" src="@Url.Content("~/Content/Images/student-meeting.png")" alt="Students working together at a table" loading="lazy" />
-        <div>
+        <div class="purpose-photo-frame">
+            <img class="site-photo" src="@Url.Content("~/Content/Images/student-meeting.png")" alt="Students working together at a table" loading="lazy" />
+        </div>
+        <div class="purpose-copy">
             <h2>Less paperwork. More time for campus life.</h2><p>OrgConnect brings membership records and official information together so student organizations can stay organized.</p>
             <ul class="site-checklist"><li><i class="material-icons">check_circle</i>Simple online registration</li><li><i class="material-icons">check_circle</i>Clear committee and role assignments</li><li><i class="material-icons">check_circle</i>Published announcements in one place</li></ul>
         </div>
     </div>
 </section>
-<section class="site-cta">
+<section class="site-cta light-cta campus-join">
     <div class="site-width">
         <div><h2>{{layoutData.IsLoggedIn ? "Stay connected with your organization" : "Ready to join the organization?"}}</h2><p>{{layoutData.IsLoggedIn ? "Access your account and stay up to date." : "Create your member account and stay connected."}}</p></div><a class="site-button gold-button" href="" ng-show="!layoutData.IsLoggedIn" ng-click="navigateFunc('RegistrationPage')">Register Now <i class="material-icons">arrow_forward</i></a>
         <a class="site-button gold-button" href="" ng-show="layoutData.IsLoggedIn" ng-click="navigateFunc(layoutData.IsAdmin ? 'Dashboard' : 'Profile')">{{layoutData.IsAdmin ? 'Admin Dashboard' : 'My Profile'}} <i class="material-icons">arrow_forward</i></a>

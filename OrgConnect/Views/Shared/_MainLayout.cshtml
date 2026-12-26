@@ -8,11 +8,11 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" />
     <link rel="stylesheet" href="https://cdn.datatables.net/v/dt/dt-3.1.8/datatables.min.css" />
-    <link rel="stylesheet" href="/Content/OrgConnect.css?v=19" />
+    <link rel="stylesheet" href="/Content/OrgConnect.css?v=26" />
 </head>
 <body ng-app="OrgConnectModule" ng-controller="OrgConnectController" ng-init="loadLayoutFunc()" ng-cloak
       ng-class="isAdminLayoutFunc() ? 'admin-body' : 'public-body'">
-    <aside class="org-sidebar" ng-show="isAdminLayoutFunc()" ng-class="{open:sidebarOpen}">
+    <aside class="org-sidebar" role="navigation" aria-label="Administration navigation" ng-show="isAdminLayoutFunc()" ng-class="{open:sidebarOpen}">
         <a href="" class="org-logo" ng-click="navigateFunc('Dashboard')"><span class="org-mark"><i class="material-icons">hub</i></span><span>OrgConnect<small>Admin Portal</small></span></a>
         <a href="" ng-click="navigateFunc('Dashboard')" ng-class="{current: isCurrentPageFunc('Dashboard')}"><i class="material-icons">dashboard</i>Dashboard</a>
         <div class="sidebar-group">Management</div>
@@ -32,14 +32,14 @@
     <div class="sidebar-backdrop" ng-show="isAdminLayoutFunc() && sidebarOpen" ng-click="sidebarOpen=false"></div>
     <div ng-class="isAdminLayoutFunc() ? 'admin-shell' : 'public-shell'">
         <header class="admin-top" ng-show="isAdminLayoutFunc()">
-            <div><button type="button" class="sidebar-toggle" ng-click="sidebarOpen=!sidebarOpen" aria-label="Toggle navigation"><i class="material-icons">menu</i></button><strong>{{pageTitle}}</strong></div>
+            <div><button type="button" class="sidebar-toggle" ng-click="sidebarOpen=!sidebarOpen" ng-attr-aria-expanded="{{!!sidebarOpen}}" aria-label="Toggle navigation"><i class="material-icons">menu</i></button><strong>{{pageTitle}}</strong></div>
             <span><span class="avatar" aria-hidden="true"><i class="material-icons">person</i></span><span class="admin-name">{{layoutData.AdminName || 'Admin'}}<small>Organization Admin</small></span></span>
         </header>
         <header class="public-header" ng-show="!isAdminLayoutFunc()">
             <div class="site-width public-nav">
                 <a href="" class="org-logo" ng-click="navigateFunc('Index')"><span class="org-mark"><i class="material-icons">hub</i></span>OrgConnect</a>
-                <button class="mobile-menu" type="button" ng-click="publicMenu=!publicMenu" aria-label="Toggle navigation"><i class="material-icons">menu</i></button>
-                <div class="public-links" ng-class="{open:publicMenu}">
+                <button class="mobile-menu" type="button" ng-click="publicMenu=!publicMenu" ng-attr-aria-expanded="{{!!publicMenu}}" aria-label="Toggle navigation"><i class="material-icons">menu</i></button>
+                <div class="public-links" role="navigation" aria-label="Main navigation" ng-class="{open:publicMenu}">
                     <a href="" ng-click="navigateFunc('Index')" ng-class="{current: isCurrentPageFunc('Index')}">Home</a>
                     <a href="" ng-click="navigateFunc('AboutPage')" ng-class="{current: isCurrentPageFunc('AboutPage')}">About</a>
                     <a href="" ng-click="navigateFunc('AnnouncementsPage')" ng-class="{current: isCurrentPageFunc('AnnouncementsPage')}">Announcements</a>
@@ -55,7 +55,7 @@
             <i class="material-icons" aria-hidden="true">info_outline</i>
             {{layoutError}} <button type="button" class="btn-flat" ng-click="loadLayoutFunc()">Retry</button>
         </div>
-        <main>@RenderBody()</main>
+        <main id="mainContent">@RenderBody()</main>
         <footer class="public-footer" ng-show="!isAdminLayoutFunc()">
             <div class="site-width footer-grid">
                 <div><a href="" class="org-logo" ng-click="navigateFunc('Index')"><span class="org-mark"><i class="material-icons">hub</i></span>OrgConnect</a><p>A student organization portal for connected members and accessible information.</p></div>
@@ -78,7 +78,7 @@
     <script src="/Scripts/dataTables.min.js"></script>
     <script src="/Scripts/chart.min.js"></script>
     <script src="/Scripts/HolyScripts/Module.js"></script>
-    <script src="/Scripts/HolyScripts/Service.js?v=12"></script>
-    <script src="/Scripts/HolyScripts/Controller.js?v=16"></script>
+    <script src="/Scripts/HolyScripts/Service.js?v=13"></script>
+    <script src="/Scripts/HolyScripts/Controller.js?v=21"></script>
 </body>
 </html>

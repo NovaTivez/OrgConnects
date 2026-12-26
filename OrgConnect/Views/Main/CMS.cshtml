@@ -8,6 +8,12 @@
     <p ng-if="cmsLoading && !cms">Loading content...</p>
     <p role="alert" class="notice-panel" ng-if="cmsError">{{cmsError}} <button type="button" class="btn-flat" ng-click="loadCMSFunc()">Retry</button></p>
     <section class="website-content-editor" ng-if="cms && cmsTab==='pages'">
+        <div class="admin-section-banner">
+            <div class="admin-heading-group">
+
+                <div><h2>Page editor</h2><p>Manage the published introduction on each page.</p></div>
+            </div>
+        </div>
         <div class="website-page-tabs" role="group" aria-label="Select website page">
             <button type="button" ng-class="{selected:pageKey==='home'}" ng-attr-aria-pressed="{{pageKey==='home'}}"
                     ng-click="changeWebsitePageFunc('home', pageForm)" ng-disabled="cmsSaving || cmsLoading">
@@ -54,20 +60,23 @@
             </aside>
         </div>
     </section>
-    <div ng-if="cms" ng-show="cmsTab==='announcements'">
+    <div class="cms-section" ng-if="cms" ng-show="cmsTab==='announcements'">
         <div class="admin-card">
-            <div class="directory-header"><h5>Announcements</h5><button type="button" class="site-button" ng-click="openCMSEditorFunc('announcementFormData')"><i class="material-icons">add</i>Add Announcement</button></div>
-            <div class="cms-filter">
+            <div class="directory-header admin-section-banner">
+                <div class="admin-heading-group"><div><h5>Publication records</h5><p>Manage drafts and published updates.</p></div></div><button type="button" class="site-button" ng-click="openCMSEditorFunc('announcementFormData')" ng-disabled="cmsSaving || cmsLoading"><i class="material-icons">add</i>Add Announcement</button>
+            </div>
+            <div class="cms-filter cms-table-filter">
                 <label for="announcementFilter">Publication status</label>
-                <select id="announcementFilter" class="browser-default" ng-model="announcementFilter.status" ng-change="filterAnnouncementsFunc()" ng-options="s.statusName for s in cms.AnnouncementStatuses">
+                <select id="announcementFilter" class="browser-default" ng-model="announcementFilter.status" ng-change="filterAnnouncementsFunc()">
                     <option value="">All statuses</option>
+                    <option ng-repeat="s in cms.AnnouncementStatuses track by s.announcementStatusID" value="{{s.statusName}}">{{s.statusName}}</option>
                 </select>
             </div>
-            <div class="table-scroll">
+            <div class="table-scroll" ng-if="cmsTablesReady">
                 <table id="announcementTable" class="org-datatable has-actions">
-                    <thead><tr><th scope="col">Title</th><th scope="col">Author</th><th scope="col">Status</th><th scope="col">Published</th><th scope="col">Action</th></tr></thead>
+                    <thead><tr><th scope="col">Title</th><th scope="col">Author</th><th scope="col">Status</th><th scope="col">Published</th><th scope="col">Actions</th></tr></thead>
                     <tbody>
-                        <tr ng-repeat="a in cms.Announcements"><td class="table-name">{{a.title}}</td><td>{{a.Author}}</td><td><span class="status-pill" ng-class="statusClassFunc(a.statusName)">{{a.statusName}}</span></td><td data-order="{{dateOrderFunc(a.publishedAt)}}">{{dateText(a.publishedAt)}}</td><td><button type="button" class="directory-button edit-button" ng-click="editCMSFunc('announcementFormData', a)"><i class="material-icons" aria-hidden="true">edit</i> Edit</button></td></tr>
+                        <tr ng-repeat="a in cms.Announcements"><td class="table-name">{{a.title}}</td><td>{{a.Author}}</td><td data-search="{{a.statusName}}"><span class="status-pill" ng-class="statusClassFunc(a.statusName)">{{a.statusName}}</span></td><td data-order="{{dateOrderFunc(a.publishedAt)}}">{{dateText(a.publishedAt)}}</td><td><div class="directory-actions"><button type="button" class="directory-button edit-button" ng-click="editCMSFunc('announcementFormData', a)" ng-disabled="cmsSaving || cmsLoading"><i class="material-icons" aria-hidden="true">edit</i> Edit</button><button type="button" class="directory-button delete-button" ng-click="deleteCMSFunc('announcement', a.announcementID)" ng-disabled="cmsSaving || cmsLoading"><i class="material-icons" aria-hidden="true">delete</i> Delete</button></div></td></tr>
                     </tbody>
                 </table>
             </div>
@@ -75,27 +84,42 @@
         <div class="admin-card cms-editor" id="announcementFormDataEditor" ng-show="cmsEditor === 'announcementFormData'">
             <h5>{{announcementFormData.announcementID ? 'Edit announcement' : 'Create announcement'}}</h5>
             <form name="announcementForm" ng-submit="saveAnnouncementFunc()">
-                <label for="announcementTitle">Title</label><input id="announcementTitle" ng-model="announcementFormData.title" maxlength="50" required /><small class="char-count">{{(announcementFormData.title || '').length}} / 50</small>
-                <label for="announcementMessage">Message</label><textarea id="announcementMessage" ng-model="announcementFormData.message" maxlength="255" required class="admin-textarea"></textarea><small class="char-count">{{(announcementFormData.message || '').length}} / 255</small>
-                <label for="announcementStatus">Publication status</label><select id="announcementStatus" class="browser-default" ng-model="announcementFormData.announcementStatusID" ng-options="s.announcementStatusID as s.statusName for s in cms.AnnouncementStatuses" required></select>
-                <div class="announcement-preview">
-                    <h6>Announcement preview</h6>
-                    <strong>{{announcementFormData.title || 'Announcement title'}}</strong>
-                    <p>{{announcementFormData.message || 'Your message will appear here.'}}</p>
+                <div class="announcement-editor-grid">
+                    <div class="announcement-editor-fields">
+                        <label for="announcementTitle">Title</label><input id="announcementTitle" ng-model="announcementFormData.title" maxlength="50" required /><small class="char-count">{{(announcementFormData.title || '').length}} / 50</small>
+                        <label for="announcementMessage">Message</label><textarea id="announcementMessage" ng-model="announcementFormData.message" maxlength="255" required class="admin-textarea"></textarea><small class="char-count">{{(announcementFormData.message || '').length}} / 255</small>
+                        <label for="announcementStatus">Publication status</label><select id="announcementStatus" class="browser-default" ng-model="announcementFormData.announcementStatusID" ng-options="s.announcementStatusID as s.statusName for s in cms.AnnouncementStatuses" required></select>
+                    </div>
+                    <div class="announcement-preview">
+                        <h6>Announcement preview</h6>
+                        <strong>{{announcementFormData.title || 'Announcement title'}}</strong>
+                        <p>{{announcementFormData.message || 'Your message will appear here.'}}</p>
+                    </div>
                 </div>
                 <div class="admin-actions"><button class="btn primary-button" ng-disabled="announcementForm.$invalid || cmsSaving">{{announcementSaveLabelFunc()}}</button><button type="button" class="btn-flat" ng-click="closeCMSEditorFunc()">Cancel</button></div>
             </form>
         </div>
     </div>
-    <div ng-if="cms" ng-show="cmsTab==='committees'">
-        <div class="cms-tabs"><button type="button" ng-class="{selected:committeeTab==='committees'}" ng-click="changeCommitteeTabFunc('committees')">Committees</button><button type="button" ng-class="{selected:committeeTab==='positions'}" ng-click="changeCommitteeTabFunc('positions')">Positions</button><button type="button" ng-class="{selected:committeeTab==='assignments'}" ng-click="changeCommitteeTabFunc('assignments')">Assignments</button></div>
+    <div class="cms-section" ng-if="cms" ng-show="cmsTab==='committees'">
+        <div class="admin-section-banner">
+            <div class="admin-heading-group"><div><h2>Organization structure</h2><p>Maintain committees, roles and committee-position assignments.</p></div></div>
+        </div>
+        <div class="cms-tabs committee-tabs" role="group" aria-label="Committee and position records"><button type="button" ng-class="{selected:committeeTab==='committees'}" ng-click="changeCommitteeTabFunc('committees')">Committees</button><button type="button" ng-class="{selected:committeeTab==='positions'}" ng-click="changeCommitteeTabFunc('positions')">Positions</button><button type="button" ng-class="{selected:committeeTab==='assignments'}" ng-click="changeCommitteeTabFunc('assignments')">Assignments</button></div>
         <div class="admin-card" ng-show="committeeTab==='committees'">
-            <div class="directory-header"><h5>Committees</h5><button type="button" class="site-button" ng-click="openCMSEditorFunc('committeeFormData')"><i class="material-icons">add</i>Add Committee</button></div>
-            <div class="table-scroll">
-                <table class="org-datatable has-actions">
-                    <thead><tr><th scope="col">Committee</th><th scope="col">Description</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+            <div class="directory-header"><h5>Committees</h5><button type="button" class="site-button" ng-click="openCMSEditorFunc('committeeFormData')" ng-disabled="cmsSaving || cmsLoading"><i class="material-icons">add</i>Add Committee</button></div>
+            <div class="cms-filter cms-table-filter">
+                <label for="cmsCommitteeFilter">Status</label>
+                <select id="cmsCommitteeFilter" class="browser-default" ng-model="cmsFilters.committees" ng-change="filterCMSStatusFunc('committees')">
+                    <option value="">All statuses</option>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+            </div>
+            <div class="table-scroll" ng-if="cmsTablesReady">
+                <table id="committeeTable" class="org-datatable has-actions">
+                    <thead><tr><th scope="col">Committee</th><th scope="col">Description</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
                     <tbody>
-                        <tr ng-repeat="c in cms.Committees"><td class="table-name">{{c.committeeName}}</td><td class="table-description">{{c.committeeDescription}}</td><td><span class="status-pill" ng-class="statusClassFunc(c.isActive ? 'Active' : 'Inactive')">{{c.isActive ? 'Active' : 'Inactive'}}</span></td><td><button type="button" class="directory-button edit-button" ng-click="editCMSFunc('committeeFormData', c)"><i class="material-icons" aria-hidden="true">edit</i> Edit</button></td></tr>
+                        <tr ng-repeat="c in cms.Committees"><td class="table-name">{{c.committeeName}}</td><td class="table-description">{{c.committeeDescription}}</td><td data-search="{{c.isActive ? 'Active' : 'Inactive'}}"><span class="status-pill" ng-class="statusClassFunc(c.isActive ? 'Active' : 'Inactive')">{{c.isActive ? 'Active' : 'Inactive'}}</span></td><td><div class="directory-actions"><button type="button" class="directory-button edit-button" ng-click="editCMSFunc('committeeFormData', c)" ng-disabled="cmsSaving || cmsLoading"><i class="material-icons" aria-hidden="true">edit</i> Edit</button><button type="button" class="directory-button delete-button" ng-click="deleteCMSFunc('committee', c.committeeID)" ng-disabled="cmsSaving || cmsLoading"><i class="material-icons" aria-hidden="true">delete</i> Delete</button></div></td></tr>
                     </tbody>
                 </table>
             </div>
@@ -103,17 +127,25 @@
                 <h6>{{committeeFormData.committeeID ? 'Edit committee' : 'Add committee'}}</h6>
                 <label for="committeeName">Name</label><input id="committeeName" maxlength="50" ng-model="committeeFormData.committeeName" required /><small class="char-count">{{(committeeFormData.committeeName || '').length}} / 50</small>
                 <label for="committeeDescription">Description</label><textarea id="committeeDescription" class="admin-textarea" maxlength="100" ng-model="committeeFormData.committeeDescription" required></textarea><small class="char-count">{{(committeeFormData.committeeDescription || '').length}} / 100</small>
-                <label>Status</label><select class="browser-default" ng-model="committeeFormData.isActive" ng-options="v.id as v.name for v in [{id:1,name:'Active'},{id:0,name:'Inactive'}]"></select>
+                <label for="committeeEditStatus">Status</label><select id="committeeEditStatus" class="browser-default" ng-model="committeeFormData.isActive" ng-options="v.id as v.name for v in [{id:1,name:'Active'},{id:0,name:'Inactive'}]"></select>
                 <div class="admin-actions"><button class="btn primary-button" ng-disabled="committeeForm.$invalid || cmsSaving">Save</button><button type="button" class="btn-flat" ng-click="closeCMSEditorFunc()">Cancel</button></div>
             </form>
         </div>
         <div class="admin-card" ng-show="committeeTab==='positions'">
-            <div class="directory-header"><h5>Positions</h5><button type="button" class="site-button" ng-click="openCMSEditorFunc('positionFormData')"><i class="material-icons">add</i>Add Position</button></div>
-            <div class="table-scroll">
-                <table class="org-datatable has-actions">
-                    <thead><tr><th scope="col">Position</th><th scope="col">Description</th><th scope="col">Action</th></tr></thead>
+            <div class="directory-header"><h5>Positions</h5><button type="button" class="site-button" ng-click="openCMSEditorFunc('positionFormData')" ng-disabled="cmsSaving || cmsLoading"><i class="material-icons">add</i>Add Position</button></div>
+            <div class="cms-filter cms-table-filter">
+                <label for="cmsPositionFilter">Assignment status</label>
+                <select id="cmsPositionFilter" class="browser-default" ng-model="cmsFilters.positions" ng-change="filterCMSStatusFunc('positions')">
+                    <option value="">All statuses</option>
+                    <option value="Assigned">Assigned</option>
+                    <option value="Unassigned">Unassigned</option>
+                </select>
+            </div>
+            <div class="table-scroll" ng-if="cmsTablesReady">
+                <table id="positionTable" class="org-datatable has-actions">
+                    <thead><tr><th scope="col">Position</th><th scope="col">Description</th><th scope="col">Assignment status</th><th scope="col">Actions</th></tr></thead>
                     <tbody>
-                        <tr ng-repeat="p in cms.Positions"><td class="table-name">{{p.positionName}}</td><td class="table-description">{{p.positionDescription}}</td><td><button type="button" class="directory-button edit-button" ng-click="editCMSFunc('positionFormData', p)"><i class="material-icons" aria-hidden="true">edit</i> Edit</button></td></tr>
+                        <tr ng-repeat="p in cms.Positions"><td class="table-name">{{p.positionName}}</td><td class="table-description">{{p.positionDescription}}</td><td data-search="{{p.assignmentStatus}}"><span class="status-pill" ng-class="p.assignmentStatus === 'Assigned' ? 'good-status' : 'other-status'">{{p.assignmentStatus}}</span></td><td><div class="directory-actions"><button type="button" class="directory-button edit-button" ng-click="editCMSFunc('positionFormData', p)" ng-disabled="cmsSaving || cmsLoading"><i class="material-icons" aria-hidden="true">edit</i> Edit</button><button type="button" class="directory-button delete-button" ng-click="deleteCMSFunc('position', p.positionID)" ng-disabled="cmsSaving || cmsLoading"><i class="material-icons" aria-hidden="true">delete</i> Delete</button></div></td></tr>
                     </tbody>
                 </table>
             </div>
@@ -125,28 +157,38 @@
             </form>
         </div>
         <div class="admin-card" ng-show="committeeTab==='assignments'">
-            <div class="directory-header"><div><h5>Committee-position assignments</h5><p class="admin-section-note">Manage available roles within each committee and their access.</p></div><button type="button" class="site-button" ng-click="openCMSEditorFunc('assignmentFormData')"><i class="material-icons">add</i>Add Assignment</button></div>
-            <div class="table-scroll">
-                <table class="org-datatable has-actions">
-                    <thead><tr><th scope="col">Committee</th><th scope="col">Position</th><th scope="col">Admin access</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+            <div class="directory-header"><div><h5>Committee-position assignments</h5><p class="admin-section-note">Manage available roles within each committee and their access.</p></div><button type="button" class="site-button" ng-click="openCMSEditorFunc('assignmentFormData')" ng-disabled="cmsSaving || cmsLoading"><i class="material-icons">add</i>Add Assignment</button></div>
+            <div class="cms-filter cms-table-filter">
+                <label for="cmsAssignmentFilter">Status</label>
+                <select id="cmsAssignmentFilter" class="browser-default" ng-model="cmsFilters.assignments" ng-change="filterCMSStatusFunc('assignments')">
+                    <option value="">All statuses</option>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+            </div>
+            <div class="table-scroll" ng-if="cmsTablesReady">
+                <table id="assignmentTable" class="org-datatable has-actions">
+                    <thead><tr><th scope="col">Committee</th><th scope="col">Position</th><th scope="col">Admin access</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
                     <tbody>
-                        <tr ng-repeat="a in cms.Assignments"><td class="table-name">{{a.committeeName}}</td><td>{{a.positionName}}</td><td>{{a.hasAdminAccess ? 'Yes' : 'No'}}</td><td><span class="status-pill" ng-class="statusClassFunc(a.isActive ? 'Active' : 'Inactive')">{{a.isActive ? 'Active' : 'Inactive'}}</span></td><td><button type="button" class="directory-button edit-button" ng-click="editCMSFunc('assignmentFormData', a)"><i class="material-icons" aria-hidden="true">edit</i> Edit</button></td></tr>
+                        <tr ng-repeat="a in cms.Assignments"><td class="table-name">{{a.committeeName}}</td><td>{{a.positionName}}</td><td>{{a.hasAdminAccess ? 'Yes' : 'No'}}</td><td data-search="{{a.isActive ? 'Active' : 'Inactive'}}"><span class="status-pill" ng-class="statusClassFunc(a.isActive ? 'Active' : 'Inactive')">{{a.isActive ? 'Active' : 'Inactive'}}</span></td><td><div class="directory-actions"><button type="button" class="directory-button edit-button" ng-click="editCMSFunc('assignmentFormData', a)" ng-disabled="cmsSaving || cmsLoading"><i class="material-icons" aria-hidden="true">edit</i> Edit</button><button type="button" class="directory-button delete-button" ng-click="deleteCMSFunc('assignment', a.committeePositionID)" ng-disabled="cmsSaving || cmsLoading"><i class="material-icons" aria-hidden="true">delete</i> Delete</button></div></td></tr>
                     </tbody>
                 </table>
             </div>
             <form id="assignmentFormDataEditor" class="cms-editor" ng-show="cmsEditor === 'assignmentFormData'" name="assignmentForm" ng-submit="saveAssignmentFunc()">
                 <h6>{{assignmentFormData.committeePositionID ? 'Edit assignment' : 'Add assignment'}}</h6>
-                <label>Committee</label><select class="browser-default" ng-model="assignmentFormData.committeeID" ng-options="c.committeeID as c.committeeName for c in cms.Committees | filter:{isActive:1}:true" required><option value="">Select committee</option></select>
-                <label>Position</label><select class="browser-default" ng-model="assignmentFormData.positionID" ng-options="p.positionID as p.positionName for p in cms.Positions" required><option value="">Select position</option></select>
-                <label>Admin access</label><select class="browser-default" ng-model="assignmentFormData.hasAdminAccess" ng-options="v.id as v.name for v in [{id:0,name:'No'},{id:1,name:'Yes'}]"></select>
+                <label for="assignmentCommittee">Committee</label><select id="assignmentCommittee" class="browser-default" ng-model="assignmentFormData.committeeID" ng-options="c.committeeID as c.committeeName for c in cms.Committees | filter:{isActive:1}:true" required><option value="">Select committee</option></select>
+                <label for="assignmentPosition">Position</label><select id="assignmentPosition" class="browser-default" ng-model="assignmentFormData.positionID" ng-options="p.positionID as p.positionName for p in cms.Positions" required><option value="">Select position</option></select>
+                <label for="assignmentAccess">Admin access</label><select id="assignmentAccess" class="browser-default" ng-model="assignmentFormData.hasAdminAccess" ng-options="v.id as v.name for v in [{id:0,name:'No'},{id:1,name:'Yes'}]"></select>
                 <small>Only executive positions may have admin access.</small><br />
-                <label>Status</label><select class="browser-default" ng-model="assignmentFormData.isActive" ng-options="v.id as v.name for v in [{id:1,name:'Active'},{id:0,name:'Inactive'}]"></select>
+                <label for="assignmentStatus">Status</label><select id="assignmentStatus" class="browser-default" ng-model="assignmentFormData.isActive" ng-options="v.id as v.name for v in [{id:1,name:'Active'},{id:0,name:'Inactive'}]"></select>
                 <div class="admin-actions"><button class="btn primary-button" ng-disabled="assignmentForm.$invalid || cmsSaving">Save</button><button type="button" class="btn-flat" ng-click="closeCMSEditorFunc()">Cancel</button></div>
             </form>
         </div>
     </div>
-    <div ng-if="cms" ng-show="cmsTab==='settings'" class="admin-card">
-        <h5>Organization settings</h5>
+    <div ng-if="cms" ng-show="cmsTab==='settings'" class="admin-card settings-card">
+        <div class="admin-section-banner">
+            <div class="admin-heading-group"><div><h5>Contact and office details</h5><p>Maintain the contact information and office schedule shown on the website.</p></div></div>
+        </div>
         <form class="organization-settings-form" name="settingsForm" ng-submit="saveCMSFunc('Settings', settingsFormData)">
             <div class="settings-section">
                 <h6><i class="material-icons" aria-hidden="true">business</i> Organization contact information</h6>
@@ -170,11 +212,13 @@
             <div class="admin-actions"><button class="btn primary-button" ng-disabled="settingsForm.$invalid || cmsSaving">Save</button><button type="button" class="btn-flat" ng-click="loadCMSFunc()">Cancel</button></div>
         </form>
     </div>
-    <div ng-if="cms" ng-show="cmsTab==='logs'" class="admin-card">
-        <div class="directory-header"><div><h5>Activity logs</h5><p class="admin-section-note">Showing the latest 100 recorded administrative activities.</p></div></div>
-        <div class="table-scroll">
+    <div ng-if="cms" ng-show="cmsTab==='logs'" class="admin-card logs-card">
+        <div class="directory-header admin-section-banner">
+            <div class="admin-heading-group"><div><h5>Audit history</h5><p class="admin-section-note">Showing the latest 100 recorded administrative activities.</p></div></div>
+        </div>
+        <div class="table-scroll" ng-if="cmsTablesReady">
             <table class="org-datatable">
-                <thead><tr><th scope="col">User</th><th scope="col">Action</th><th scope="col">Date and time</th></tr></thead>
+                <thead><tr><th scope="col">User</th><th scope="col">Actions</th><th scope="col">Date and time</th></tr></thead>
                 <tbody>
                     <tr ng-repeat="l in cms.Logs"><td class="table-name">{{l.username}}</td><td class="table-description">{{l.actionDescription}}</td><td data-order="{{dateOrderFunc(l.createdAt)}}">{{dateTimeText(l.createdAt)}}</td></tr>
                 </tbody>

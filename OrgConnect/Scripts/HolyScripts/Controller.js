@@ -1,6 +1,9 @@
 app.controller("OrgConnectController", function ($scope, OrgConnectService, $timeout) {
 
     $scope.userarray = [];
+    $scope.memberTableReady = false;
+    $scope.committeeFilter = "";
+    $scope.statusFilter = "";
     $scope.adminMode = false;
     $scope.accountActive = 1;
     $scope.membershipStatusID = 0;
@@ -100,10 +103,134 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
         });
     };
 
+    // Each column menu uses DataTables itself, so filtering and paging stay in sync.
+    // Named fixed searches are separate from the existing committee/status dropdowns.
+    function addColumnFilters(table, dataTable) {
+        var container = dataTable.table().container();
+        var tableRow = container.querySelector(".dt-layout-table");
+        if (!tableRow || container.querySelector(".org-column-panel")) return;
+
+        var panel = document.createElement("div");
+        panel.className = "org-column-panel";
+        panel.hidden = true;
+        var heading = document.createElement("strong");
+        var select = document.createElement("select");
+        select.className = "browser-default";
+        select.setAttribute("aria-label", "Filter column values");
+        panel.appendChild(heading);
+        panel.appendChild(select);
+
+        function control(text, action) {
+            var button = document.createElement("button");
+            button.type = "button";
+            button.className = "org-column-control";
+            button.textContent = text;
+            button.addEventListener("click", action);
+            panel.appendChild(button);
+            return button;
+        }
+
+        var active = -1;
+        var menus = [];
+        function closePanel() {
+            panel.hidden = true;
+            if (active !== -1) menus[active].setAttribute("aria-expanded", "false");
+        }
+        function updateMenu(index) {
+            var filter = dataTable.column(index).search.fixed("orgColumn");
+            menus[index].classList.toggle("is-filtered", !!filter);
+            menus[index].setAttribute("aria-pressed", filter ? "true" : "false");
+        }
+
+        control("Ascending ↑", function () {
+            if (active !== -1) dataTable.order([[active, "asc"]]).draw();
+        });
+        control("Descending ↓", function () {
+            if (active !== -1) dataTable.order([[active, "desc"]]).draw();
+        });
+        control("Clear column filters", function () {
+            menus.forEach(function (menu, index) {
+                dataTable.column(index).search.fixed("orgColumn", null);
+                updateMenu(index);
+            });
+            select.value = "";
+            dataTable.draw();
+        });
+        control("Close", function () {
+            closePanel();
+            if (active !== -1) menus[active].focus();
+        });
+        tableRow.parentNode.insertBefore(panel, tableRow);
+
+        select.addEventListener("change", function () {
+            if (active === -1) return;
+            dataTable.column(active).search.fixed("orgColumn", select.value || null, { exact: true });
+            updateMenu(active);
+            dataTable.draw();
+        });
+
+        function openPanel(index, title) {
+            if (!panel.hidden && active === index) {
+                closePanel();
+                return;
+            }
+            closePanel();
+            active = index;
+            heading.textContent = title;
+            select.setAttribute("aria-label", "Filter " + title);
+            select.innerHTML = "";
+            select.add(new Option("All values", ""));
+            var values = [];
+            dataTable.column(index, { search: "none" }).render("filter").toArray().forEach(function (value) {
+                var text = value == null ? "" : String(value);
+                if (text.indexOf("&") !== -1) {
+                    text = new DOMParser().parseFromString(text, "text/html").body.textContent;
+                }
+                text = text.replace(/[\r\n\u2028]/g, "");
+                if (text.trim() && values.indexOf(text) === -1) values.push(text);
+            });
+            values.sort(function (a, b) { return a.trim().localeCompare(b.trim(), undefined, { numeric: true }); });
+            values.forEach(function (value) { select.add(new Option(value.trim(), value)); });
+            select.value = dataTable.column(index).search.fixed("orgColumn") || "";
+            panel.hidden = false;
+            menus[index].setAttribute("aria-expanded", "true");
+            select.focus();
+        }
+        angular.forEach(table.tHead.rows[0].cells, function (header, index) {
+            // The final CRUD action column is intentionally not searchable or sortable.
+            if (table.classList.contains("has-actions") && index === table.tHead.rows[0].cells.length - 1) return;
+            var title = dataTable.column(index).title().trim();
+            var menu = document.createElement("button");
+            menu.type = "button";
+            menu.className = "org-column-menu";
+            menu.title = "Filter or sort " + title;
+            menu.setAttribute("aria-label", menu.title);
+            menu.setAttribute("aria-expanded", "false");
+            menu.setAttribute("aria-pressed", "false");
+            menu.addEventListener("click", function (event) {
+                event.stopPropagation();
+                openPanel(index, title);
+            });
+            menu.addEventListener("keypress", function (event) { event.stopPropagation(); });
+            menu.addEventListener("keydown", function (event) { event.stopPropagation(); });
+            (header.querySelector(".dt-column-header") || header).appendChild(menu);
+            menus[index] = menu;
+        });
+        panel.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                closePanel();
+                if (active !== -1) menus[active].focus();
+            }
+        });
+    }
+
     function destroyTables() {
         if (typeof DataTable === "undefined") return;
         angular.forEach(document.querySelectorAll("table.org-datatable"), function (table) {
-            if (DataTable.isDataTable(table)) new DataTable(table, { retrieve: true }).destroy();
+            if (DataTable.isDataTable(table)) {
+                angular.forEach(table.querySelectorAll(".org-column-menu"), function (menu) { menu.remove(); });
+                new DataTable(table, { retrieve: true }).destroy();
+            }
         });
     }
 
@@ -118,6 +245,8 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
                 }
                 var options = {
                     pageLength: 10, lengthMenu: [10, 25, 50, 100], order: [],
+                    ordering: true, searching: true,
+                    columnDefs: [{ targets: "_all", orderSequence: ["asc", "desc"] }],
                     layout: {
                         topStart: "search", topEnd: "pageLength",
                         bottomStart: "info", bottomEnd: "paging"
@@ -130,8 +259,16 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
                         zeroRecords: "No matching records found."
                     }
                 };
-                if (table.classList.contains("has-actions")) options.columnDefs = [{ targets: -1, orderable: false, searchable: false }];
-                new DataTable(table, options);
+                if (table.classList.contains("has-actions")) {
+                    options.columnDefs.unshift({ targets: -1, orderable: false, searchable: false });
+                }
+                var dataTable = new DataTable(table, options);
+                addColumnFilters(table, dataTable);
+                if (table.id === "memberTable") $scope.filterMembersFunc();
+                if (table.id === "announcementTable") $scope.filterAnnouncementsFunc();
+                if (table.id === "committeeTable") $scope.filterCMSStatusFunc("committees");
+                if (table.id === "positionTable") $scope.filterCMSStatusFunc("positions");
+                if (table.id === "assignmentTable") $scope.filterCMSStatusFunc("assignments");
             });
         });
     }
@@ -139,30 +276,17 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
         return status === "Active" || status === "Published" ? "good-status" :
             status === "Draft" || status === "Pending" ? "waiting-status" : "other-status";
     };
-    $scope.viewMemberFunc = function (user) {
-        var details = document.createElement("dl");
-        details.className = "member-detail-list";
-        var fields = [
-            ["Member ID", user.MemberID], ["Username", user.Username],
-            ["Email", user.Email], ["Contact number", user.ContactNumber],
-            ["Committee", user.Committee], ["Position", user.Position],
-            ["Membership status", user.Status], ["Account access", user.IsActive === 1 ? "Enabled" : "Disabled"]
-        ];
-        angular.forEach(fields, function (field) {
-            var label = document.createElement("dt");
-            var value = document.createElement("dd");
-            label.textContent = field[0];
-            value.textContent = field[1] || "—";
-            details.appendChild(label);
-            details.appendChild(value);
+    $scope.memberCommitteeOptionsFunc = function () {
+        var committees = ($scope.committeeList || []).slice();
+        angular.forEach($scope.userarray, function (member) {
+            if (member.Committee && committees.indexOf(member.Committee) === -1) {
+                committees.push(member.Committee);
+            }
         });
-        Swal.fire({
-            titleText: user.FName + " " + user.LName,
-            html: details,
-            confirmButtonText: "Close",
-            confirmButtonColor: "#0a4caf"
-        });
+        return committees;
     };
+
+    // Dropdown filters use the actual text stored in each table column.
     $scope.filterMembersFunc = function () {
         var table = document.getElementById("memberTable");
         if (!table || typeof DataTable === "undefined" || !DataTable.isDataTable(table)) return;
@@ -175,6 +299,20 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
         if (!table || typeof DataTable === "undefined" || !DataTable.isDataTable(table)) return;
         new DataTable(table, { retrieve: true }).column(2)
             .search($scope.announcementFilter.status || "", { exact: true }).draw();
+    };
+
+    $scope.filterCMSStatusFunc = function (tab) {
+        var tables = {
+            committees: { id: "committeeTable", column: 2 },
+            positions: { id: "positionTable", column: 2 },
+            assignments: { id: "assignmentTable", column: 3 }
+        };
+        var selected = tables[tab];
+        if (!selected) return;
+        var table = document.getElementById(selected.id);
+        if (!table || typeof DataTable === "undefined" || !DataTable.isDataTable(table)) return;
+        new DataTable(table, { retrieve: true }).column(selected.column)
+            .search($scope.cmsFilters[tab] || "", { exact: true }).draw();
     };
 
     // Load data
@@ -204,6 +342,18 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
         });
     };
 
+    function replaceMemberRows(rows) {
+        destroyTables();
+        $scope.memberTableReady = false;
+        $scope.committeeFilter = "";
+        $scope.statusFilter = "";
+        $timeout(function () {
+            $scope.userarray = rows;
+            $scope.memberTableReady = true;
+            initTables();
+        });
+    }
+
     $scope.loadMembersFunc = function () {
         if ($scope.isSaving || $scope.isDeleting) {
             return;
@@ -214,11 +364,7 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
                 $scope.SweetAlertError(returnedData.data && returnedData.data.Message);
                 return;
             }
-            destroyTables();
-            $scope.userarray = returnedData.data;
-            $scope.committeeFilter = "";
-            $scope.statusFilter = "";
-            initTables();
+            replaceMemberRows(returnedData.data);
             $scope.clearRegistrationFunc();
         }, function () {
             $scope.SweetAlertError("Could not load members.");
@@ -502,11 +648,7 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
                 $scope.SweetAlertError(returnedData.data && returnedData.data.Message);
                 return;
             }
-            destroyTables();
-            $scope.userarray = returnedData.data;
-            $scope.committeeFilter = "";
-            $scope.statusFilter = "";
-            initTables();
+            replaceMemberRows(returnedData.data);
             $scope.clearRegistrationFunc(registrationForm);
             $scope.memberEditorOpen = false;
             $scope.SweetAlertSuccess(isUpdating ? "Member updated." : "Member registered.");
@@ -574,32 +716,40 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
         }, 0);
     };
 
-    $scope.deleteFunc = function (userindex) {
-        if ($scope.isSaving || $scope.isDeleting) {
-            return;
-        }
-        var user = $scope.userarray[userindex];
-        if (!user || !window.confirm("Deactivate " + user.FName + " " + user.LName + " and disable their account?")) {
-            return;
-        }
+    function confirmDelete(name) {
+        return Swal.fire({
+            title: "Delete this " + name + "?",
+            showCancelButton: true,
+            confirmButtonText: "Delete",
+            cancelButtonText: "Cancel",
+            confirmButtonColor: "#a72b3d",
+            focusCancel: true
+        });
+    }
 
-        $scope.isDeleting = true;
-        OrgConnectService.RemoveMemberFunc(user.DatabaseID).then(function (returnedData) {
-            $scope.isDeleting = false;
-            if (!angular.isArray(returnedData.data)) {
-                $scope.SweetAlertError(returnedData.data && returnedData.data.Message);
-                return;
-            }
-            destroyTables();
-            $scope.userarray = returnedData.data;
-            $scope.committeeFilter = "";
-            $scope.statusFilter = "";
-            initTables();
-            $scope.clearRegistrationFunc();
-            $scope.SweetAlertSuccess("Member deactivated.");
-        }, function (error) {
-            $scope.isDeleting = false;
-            $scope.SweetAlertError(error.data && error.data.Message || "Could not deactivate the member.");
+    $scope.deleteFunc = function (userindex) {
+        if ($scope.isSaving || $scope.isDeleting) return;
+        var user = $scope.userarray[userindex];
+        if (!user) return;
+
+        confirmDelete("member").then(function (result) {
+            if (!result.isConfirmed || $scope.isSaving || $scope.isDeleting) return;
+            $scope.isDeleting = true;
+            OrgConnectService.RemoveMemberFunc(user.DatabaseID).then(function (returnedData) {
+                $scope.isDeleting = false;
+                if (!angular.isArray(returnedData.data)) {
+                    $scope.SweetAlertError(returnedData.data && returnedData.data.Message);
+                    return;
+                }
+                replaceMemberRows(returnedData.data);
+                $scope.clearRegistrationFunc();
+                $scope.memberEditorOpen = false;
+                $scope.SweetAlertSuccess("Member deleted.");
+            }, function (error) {
+                $scope.isDeleting = false;
+                $scope.SweetAlertError(error.data && error.data.Message || "Could not delete the member.");
+            });
+            $scope.$applyAsync();
         });
     };
 
@@ -725,6 +875,8 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
     };
 
     $scope.announcementFilter = { status: "" };
+    $scope.cmsFilters = { committees: "", positions: "", assignments: "" };
+    $scope.cmsTablesReady = false;
     // Keep the server's HH:mm strings; the time inputs use local Date values.
     $scope.settingsTime = {};
     $scope.toTimeInputFunc = function (value) {
@@ -751,30 +903,43 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
         initTables();
     };
     $scope.loadCMSFunc = function (tab) {
+        if ($scope.cmsLoading) return;
         if (tab) $scope.cmsTab = tab;
         $scope.cmsLoading = true;
         $scope.cmsError = "";
         OrgConnectService.GetCMSDataFunc().then(function (returnedData) {
-            $scope.cmsLoading = false;
             if (!returnedData.data || !angular.isArray(returnedData.data.Pages)) {
-                $scope.cmsError = "The server did not return CMS data. Sign in again or retry.";
+                $scope.cmsLoading = false;
+                $scope.cmsError = "Could not load CMS records.";
                 return;
             }
             $scope.cmsEditor = "";
             destroyTables();
-            $scope.cms = returnedData.data;
+            $scope.cmsTablesReady = false;
             $scope.announcementFilter.status = "";
-            initTables();
-            $scope.selectPageFunc();
-            $scope.settingsFormData = angular.copy($scope.cms.Settings || { officeStartDay: 1, officeEndDay: 5, StartTime: "08:00", EndTime: "17:00" });
-            $scope.settingsTime = {
-                start: $scope.toTimeInputFunc($scope.settingsFormData.StartTime),
-                end: $scope.toTimeInputFunc($scope.settingsFormData.EndTime)
-            };
-            $scope.newAnnouncementFunc();
-            $scope.committeeFormData = { isActive: 1 };
-            $scope.positionFormData = {};
-            $scope.assignmentFormData = { isActive: 1, hasAdminAccess: 0 };
+            $scope.cmsFilters = { committees: "", positions: "", assignments: "" };
+            $timeout(function () {
+                $scope.cms = returnedData.data;
+                // Positions have no status field; use actual committee-position links.
+                angular.forEach($scope.cms.Positions, function (position) {
+                    position.assignmentStatus = $scope.cms.Assignments.some(function (assignment) {
+                        return assignment.positionID === position.positionID;
+                    }) ? "Assigned" : "Unassigned";
+                });
+                $scope.selectPageFunc();
+                $scope.settingsFormData = angular.copy($scope.cms.Settings || { officeStartDay: 1, officeEndDay: 5, StartTime: "08:00", EndTime: "17:00" });
+                $scope.settingsTime = {
+                    start: $scope.toTimeInputFunc($scope.settingsFormData.StartTime),
+                    end: $scope.toTimeInputFunc($scope.settingsFormData.EndTime)
+                };
+                $scope.newAnnouncementFunc();
+                $scope.committeeFormData = { isActive: 1 };
+                $scope.positionFormData = {};
+                $scope.assignmentFormData = { isActive: 1, hasAdminAccess: 0 };
+                $scope.cmsTablesReady = true;
+                $scope.cmsLoading = false;
+                initTables();
+            });
         }, function (error) {
             $scope.cmsLoading = false;
             $scope.cmsError = error.data && error.data.Message || (error.status === -1 ? "CMS request timed out. Check the Visual Studio output and retry." : "Unable to load CMS data. Please retry.");
@@ -832,7 +997,7 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
         scrollToEditor(name + "Editor");
     };
     $scope.saveCMSFunc = function (name, data) {
-        if ($scope.cmsSaving) return;
+        if ($scope.cmsSaving || $scope.cmsLoading) return;
         $scope.cmsSaving = true;
         OrgConnectService["Save" + name + "Func"](data).then(function () {
             $scope.cmsSaving = false;
@@ -841,6 +1006,21 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
             $scope.loadCMSFunc();
         }, $scope.requestErrorFunc);
     };
+    $scope.deleteCMSFunc = function (type, id) {
+        if ($scope.cmsSaving || $scope.cmsLoading || !id) return;
+        confirmDelete(type).then(function (result) {
+            if (!result.isConfirmed || $scope.cmsSaving || $scope.cmsLoading) return;
+            $scope.cmsSaving = true;
+            OrgConnectService.RemoveCMSRecordFunc(type, id).then(function () {
+                $scope.cmsSaving = false;
+                $scope.closeCMSEditorFunc();
+                $scope.SweetAlertSuccess("Deleted.");
+                $scope.loadCMSFunc();
+            }, $scope.requestErrorFunc);
+            $scope.$applyAsync();
+        });
+    };
+
     $scope.saveAnnouncementFunc = function () {
         var status = $scope.cms.AnnouncementStatuses.find(function (item) {
             return item.announcementStatusID === $scope.announcementFormData.announcementStatusID;
@@ -884,33 +1064,28 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
     $scope.dashboardYear = new Date().getFullYear();
     $scope.analyticsTab = "membership";
     $scope.recordTab = "members";
+    $scope.dashboardTablesReady = false;
     var charts = [];
-    function drawChart(id, type, labels, values, horizontal, activeValues) {
+    function drawChart(id, type, labels, values, horizontal, barColor, datasetLabel, axisMax) {
         var element = document.getElementById(id);
         if (!element || typeof Chart === "undefined" || !labels || !values || !$(element).is(":visible")) return;
         var palette = ["#0a4caf", "#27866a", "#e9ad36", "#8395af", "#a6c8ff", "#584eb3"];
         var datasets = [{
-            label: activeValues ? "Total members" : "Records",
+            label: datasetLabel || "Records",
             data: values,
-            backgroundColor: type === "bar" ? "#3268b3" : palette,
+            backgroundColor: type === "bar" ? (barColor || "#0a4caf") : palette,
             borderRadius: type === "bar" ? 4 : 0,
             maxBarThickness: 16
         }];
-        if (activeValues) {
-            datasets.push({
-                label: "Active members", data: activeValues,
-                backgroundColor: "#26866a", borderRadius: 4, maxBarThickness: 16
-            });
-        }
         var chart = new Chart(element, {
             type: type,
             data: { labels: labels, datasets: datasets },
             options: {
                 responsive: true, maintainAspectRatio: false, indexAxis: horizontal ? "y" : "x",
                 cutout: type === "doughnut" ? "65%" : undefined,
-                plugins: { legend: { display: type !== "bar" || !!activeValues, position: "bottom", labels: { boxWidth: 10, usePointStyle: true, font: { size: 11 } } } },
+                plugins: { legend: { display: type !== "bar", position: "bottom", labels: { boxWidth: 10, usePointStyle: true, font: { size: 11 } } } },
                 scales: type === "bar" ? (horizontal ? {
-                    x: { beginAtZero: true, ticks: { precision: 0, font: { size: 11 } }, grid: { color: "#e9edf4" } },
+                    x: { beginAtZero: true, suggestedMax: axisMax, ticks: { precision: 0, font: { size: 11 } }, grid: { color: "#e9edf4" } },
                     y: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 11 } } }
                 } : {
                     y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#e9edf4" } },
@@ -927,12 +1102,14 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
             charts = [];
             var d = $scope.dashboard;
             if ($scope.analyticsTab === "membership") {
-                drawChart("committeeChart", "bar", d.CommitteeLabels, d.CommitteeTotals, true, d.CommitteeActive);
-                drawChart("statusChart", "doughnut", d.MembershipLabels, d.MembershipTotals);
+                var committeeMax = Math.max.apply(null, d.CommitteeTotals.concat([1]));
+                drawChart("committeeChart", "bar", d.CommitteeLabels, d.CommitteeTotals, true, "#0a4caf", "Members", committeeMax);
+                drawChart("activeCommitteeChart", "bar", d.CommitteeLabels, d.CommitteeActive, true, "#27866a", "Active members", committeeMax);
             } else if ($scope.analyticsTab === "registrations") {
-                drawChart("monthChart", "bar", d.MonthLabels, d.MonthTotals);
+                drawChart("monthChart", "bar", d.MonthLabels, d.MonthTotals, false, "#0a4caf", "Registrations");
+                drawChart("statusChart", "doughnut", d.MembershipLabels, d.MembershipTotals);
             } else {
-                drawChart("positionChart", "bar", d.PositionLabels, d.PositionTotals, true);
+                drawChart("positionChart", "bar", d.PositionLabels, d.PositionTotals, true, "#0a4caf", "Members");
                 drawChart("announcementChart", "doughnut", d.AnnouncementLabels, d.AnnouncementTotals);
             }
         });
@@ -963,11 +1140,17 @@ app.controller("OrgConnectController", function ($scope, OrgConnectService, $tim
                 return;
             }
             destroyTables();
-            $scope.dashboard = returnedData.data;
-            $scope.dashboardYear = returnedData.data.Year;
-            $scope.dashboardLoading = false;
-            renderAnalytics();
-            initTables();
+            $scope.dashboardTablesReady = false;
+            // Let Angular remove old repeated rows before assigning the new records.
+            $timeout(function () {
+                if (request !== dashboardRequest) return;
+                $scope.dashboard = returnedData.data;
+                $scope.dashboardYear = returnedData.data.Year;
+                $scope.dashboardTablesReady = true;
+                $scope.dashboardLoading = false;
+                renderAnalytics();
+                initTables();
+            });
         }, function (error) {
             if (request !== dashboardRequest) return;
             $scope.dashboardLoading = false;

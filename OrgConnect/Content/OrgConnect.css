@@ -330,13 +330,6 @@ button {
     z-index: -2;
 }
 
-.home-hero::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(90deg, #0b2045fa 0%, #0b2045ed 29%, #0b2045aa 56%, #0b204534 100%);
-}
 
 .hero-content {
     display: flex;
@@ -559,7 +552,7 @@ button {
 .site-cta {
     padding: 45px 0;
     color: white;
-    background: linear-gradient(105deg, var(--navy), #143e76);
+    background: var(--navy);
 }
 
     .site-cta .site-width {
@@ -599,18 +592,9 @@ button {
     border-bottom: 1px solid var(--border);
     padding: 52px 0;
     text-align: left;
-    background: linear-gradient(115deg, #edf3fc, white);
+    background: #f3f6fa;
 }
 
-    .site-intro h1::before {
-        content: "";
-        display: block;
-        width: 44px;
-        height: 4px;
-        border-radius: 4px;
-        background: var(--gold);
-        margin-bottom: 16px;
-    }
 
     .site-intro h1 {
         font-size: 38px;
@@ -681,7 +665,7 @@ button {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(ellipse at 12% 20%, #e1ebfa, transparent 52%), var(--pale);
+    background: #f3f6fa;
 }
 
 .login-box {
@@ -699,7 +683,7 @@ button {
     display: flex;
     flex-direction: column;
     gap: 24px;
-    background: linear-gradient(145deg, #102e59, var(--navy));
+    background: var(--navy);
     color: white;
 }
 
@@ -709,30 +693,21 @@ button {
         margin: 0 0 10px;
     }
 
-.login-intro-copy::before {
-    content: "";
-    width: 42px;
-    height: 4px;
-    background: var(--gold);
-    border-radius: 3px;
-    display: block;
-    margin-bottom: 18px;
-}
 
-.login-intro p {
-    color: #dce5f5;
-    font-size: 14px;
-    margin: 0;
-}
+    .login-intro p {
+        color: #dce5f5;
+        font-size: 14px;
+        margin: 0;
+    }
 
-.login-intro img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 1.6;
-    object-fit: cover;
-    border-radius: 12px;
-    margin-top: auto;
-}
+    .login-intro img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1.6;
+        object-fit: cover;
+        border-radius: 12px;
+        margin-top: auto;
+    }
 
 .login-fields {
     min-width: 0;
@@ -2181,9 +2156,6 @@ table.org-datatable {
         object-position: 66% center;
     }
 
-    .home-hero::after {
-        background: linear-gradient(90deg,#0b2045f2,#0b2045b5);
-    }
 
     .hero-content {
         padding: 60px 0 92px;
@@ -2735,7 +2707,7 @@ table.org-datatable {
 }
 
 .website-preview-home {
-    background: linear-gradient(125deg,#0b2045,#214c83);
+    background: var(--navy);
     color: white;
 }
 
@@ -3178,9 +3150,6 @@ table.org-datatable {
         color: var(--gold);
     }
 
-.home-hero::after {
-    background: linear-gradient(90deg, #0b2045f7 0%, #0b2045eb 31%, #0b2045a0 57%, #0b204531 100%);
-}
 
 .hero-copy {
     border-left: 4px solid var(--gold);
@@ -3238,7 +3207,7 @@ table.org-datatable {
     }
 
 .about-intro, .announcements-intro {
-    background: linear-gradient(108deg, var(--navy), #183a6c);
+    background: var(--navy);
     color: white;
     padding: 38px 0;
     border-bottom: 3px solid var(--gold);
@@ -3249,10 +3218,6 @@ table.org-datatable {
         max-width: 740px;
     }
 
-    .about-intro h1::before, .announcements-intro h1::before {
-        margin-bottom: 12px;
-        width: 37px;
-    }
 
 .section-accent {
     display: inline-block;
@@ -3272,7 +3237,7 @@ table.org-datatable {
 
     .announcement-page .featured-announcement {
         grid-column: 1 / -1;
-        background: linear-gradient(105deg, #f0f5fd, white 70%);
+        background: #f3f6fa;
         padding: 25px 28px;
         border-left: 4px solid var(--blue);
         border-top: 1px solid var(--border);
@@ -3308,22 +3273,13 @@ table.org-datatable {
 }
 
 .login-intro {
-    background: linear-gradient(155deg, #0b2045 0%, #183f73 100%);
+    background: var(--navy);
 }
 
 .login-intro-copy h2 {
     color: white;
 }
 
-    .login-intro-copy h2::after {
-        content: "";
-        display: block;
-        width: 36px;
-        height: 3px;
-        border-radius: 3px;
-        background: var(--gold);
-        margin-top: 14px;
-    }
 
 .login-help {
     text-align: center;
@@ -3413,7 +3369,7 @@ table.org-datatable {
         }
 
 .profile-summary {
-    background: linear-gradient(110deg, #0b2045, #17457f);
+    background: var(--navy);
     border: 1px solid #193c70;
     border-top: 3px solid var(--gold);
     color: white;
@@ -3474,7 +3430,7 @@ table.org-datatable {
 .dashboard-overview {
     border-left: 4px solid var(--gold);
     padding: 13px 16px;
-    background: linear-gradient(105deg, white, #eef4fb);
+    background: #f3f6fa;
     border-radius: 8px;
 }
 
@@ -3617,9 +3573,6 @@ table.org-datatable {
         padding-left: 14px;
     }
 
-    .home-hero::after {
-        background: linear-gradient(90deg,#0b2045f5,#0b2045c8 70%,#0b2045a8);
-    }
 
     .home-features .feature-cards, .about-roles .feature-cards {
         gap: 13px;
@@ -3690,4 +3643,3017 @@ table.org-datatable {
     color: var(--muted);
     font-size: 10px;
     margin-top: 3px;
+}
+
+/* Light public heroes: keep the navy navigation separate from the page content. */
+:root {
+    --hero-light: #eaf2fd;
+    --hero-warm: #fffdf5;
+}
+
+.home-hero, .about-intro, .announcements-intro, .contact-page .contact-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: var(--navy);
+    background: #f3f6fa;
+    border-bottom: 1px solid #d5e1ef;
+}
+
+
+
+
+.home-hero {
+    min-height: clamp(540px, calc(100svh - 73px), 760px);
+}
+
+.hero-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: center;
+    gap: clamp(24px, 5vw, 72px);
+    padding: 46px 0 82px;
+}
+
+.hero-copy {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.hero-kicker {
+    color: var(--blue);
+    background: #fff;
+    border: 1px solid #d7e3f4;
+    border-radius: 30px;
+    padding: 6px 12px;
+    margin-bottom: 20px;
+}
+
+    .hero-kicker i {
+        color: var(--blue);
+    }
+
+.home-hero h1 {
+    color: var(--navy);
+    font-size: clamp(37px, 4.3vw, 66px);
+    max-width: 660px;
+    margin-bottom: 17px;
+}
+
+.home-hero .site-lead {
+    color: #435872;
+    margin-bottom: 0;
+}
+
+.home-hero .hero-secondary {
+    background: white;
+    color: var(--blue);
+    border: 1px solid #b9cde8;
+}
+
+    .home-hero .hero-secondary:hover {
+        background: #e5effe;
+        color: var(--navy);
+    }
+
+.hero-visual {
+    position: relative;
+    min-width: 0;
+    padding: 0 10px 12px 0;
+}
+
+
+.hero-photo {
+    position: relative;
+    inset: auto;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.17;
+    max-height: 540px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 22px 58px 22px 22px;
+    border: 1px solid #d4e0ef;
+    box-shadow: 0 12px 30px #0b204515;
+    z-index: 1;
+}
+
+.hero-scroll {
+    bottom: 24px;
+    color: var(--blue);
+    font-weight: 700;
+}
+
+    .hero-scroll i {
+        border-color: #adcaef;
+        background: white;
+    }
+
+    .home-hero a:focus-visible, .hero-scroll:focus-visible {
+        outline-color: var(--blue);
+    }
+
+.about-intro, .announcements-intro, .contact-page .contact-hero {
+    padding: 35px 0;
+}
+
+    .about-intro h1, .announcements-intro h1, .contact-page .contact-hero h1 {
+        font-size: clamp(30px, 3.4vw, 44px);
+        color: var(--navy);
+        overflow-wrap: anywhere;
+    }
+
+    .about-intro p, .announcements-intro p, .contact-page .contact-hero p {
+        color: #435872;
+        max-width: 700px;
+        font-size: 15px;
+    }
+
+
+.about-purpose {
+    background: white;
+}
+
+    .about-purpose .split-layout {
+        gap: clamp(24px, 4vw, 55px);
+    }
+
+    .about-purpose .site-photo, .home-community .site-photo {
+        box-shadow: 0 5px 20px #0b20450c;
+    }
+
+.about-roles, .home-features, .home-community {
+    background: #f5f8fc;
+}
+
+.site-card {
+    border-radius: 14px;
+}
+
+.home-features .site-card, .about-roles .site-card {
+    padding: 22px;
+    transition: none;
+}
+
+    .home-features .site-card:hover, .about-roles .site-card:hover {
+        transform: none;
+    }
+
+.contact-page, .public-body:has(.contact-page) main, .announcement-page {
+    background: #f4f7fb;
+}
+
+    .contact-page .contact-panel {
+        border-radius: 12px;
+        box-shadow: 0 3px 14px #0b204508;
+    }
+
+/* Login, registration and member profile share the same light treatment. */
+.login-redesign, .public-body:has(.registration-page) main, .profile-page {
+    background: #f3f6fa;
+}
+
+.login-box {
+    border-radius: 18px;
+    box-shadow: 0 9px 34px #0b204510;
+}
+
+.login-intro {
+    color: var(--navy);
+    background: #f3f6fa;
+    border-right: 1px solid var(--border);
+}
+
+    .login-intro .org-logo, .login-intro-copy h2 {
+        color: var(--navy);
+    }
+
+    .login-intro p {
+        color: #435872;
+    }
+
+    .login-intro img {
+        border: 1px solid #cbd9ec;
+    }
+
+.login-fields {
+    background: white;
+}
+
+.login-actions button {
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+}
+
+.registration-title {
+    color: var(--navy);
+    margin-bottom: 18px;
+}
+
+.registration-card {
+    border-top: 3px solid var(--blue);
+    border-radius: 13px;
+}
+
+    .registration-card .form-section-title {
+        background: #eef4fc;
+        border: 0;
+        border-radius: 8px;
+        padding: 11px 13px;
+        margin-bottom: 13px;
+    }
+
+.registration-form-grid + .form-section-title {
+    margin-top: 16px;
+}
+
+.registration-form-grid > .password-checks {
+    background: #f6f9fe;
+    border-left: 3px solid #b0c9ec;
+}
+
+.profile-summary {
+    color: var(--navy);
+    background: #f3f6fa;
+    border: 1px solid #d6e2f2;
+    border-top: 3px solid var(--gold);
+}
+
+    .profile-summary h2 {
+        color: var(--navy);
+    }
+
+    .profile-summary p {
+        color: #435872;
+    }
+
+    .profile-summary .profile-assignment {
+        background: #ffffffb3;
+        border: 1px solid #d7e3f3;
+    }
+
+/* Admin: compact cards, clear sections, and original DataTables controls. */
+.admin-body {
+    background: #f3f6fa;
+}
+
+.admin-top {
+    box-shadow: 0 2px 8px #0b204505;
+}
+
+    .admin-top strong, .directory-header h2, .directory-header h5,
+    .admin-card h5, .dashboard-heading h2 {
+        color: var(--navy);
+    }
+
+.admin-card, .directory-card {
+    border-radius: 13px;
+    box-shadow: 0 3px 12px #0b204506;
+}
+
+.dashboard-overview {
+    background: #f3f6fa;
+    border: 1px solid #dce6f3;
+    border-left: 4px solid var(--gold);
+    padding: 15px 18px;
+    border-radius: 10px;
+}
+
+.dashboard-page .summary-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 12px;
+}
+
+    .dashboard-page .summary-grid .admin-card {
+        min-height: 96px;
+        padding: 13px 15px;
+        border-top-width: 3px;
+    }
+
+        .dashboard-page .summary-grid .admin-card:nth-child(4) {
+            border-top-color: #6b8dc0;
+        }
+
+    .dashboard-page .summary-grid span {
+        font-size: 12px;
+        max-width: calc(100% - 43px);
+        min-height: 32px;
+        padding: 0;
+    }
+
+    .dashboard-page .summary-grid strong {
+        color: var(--navy);
+        font-size: 29px;
+    }
+
+.dashboard-page .dashboard-meta {
+    padding-top: 8px;
+}
+
+.dashboard-meta .metric-note {
+    margin-left: 0;
+}
+
+.dashboard-page .membership-charts, .dashboard-page .trend-charts {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+}
+
+.dashboard-page .chart-grid .admin-card {
+    padding: 17px;
+    min-width: 0;
+}
+
+.dashboard-page .chart-grid h5 {
+    line-height: 1.3;
+}
+
+.dashboard-page .chart-box:not(.committee-chart) {
+    height: 250px;
+}
+
+.dashboard-page .trend-charts .dashboard-heading {
+    min-height: 54px;
+}
+
+.analytics-tabs, .website-page-tabs {
+    background: #e7eef8;
+    border: 1px solid #d8e3f2;
+}
+
+.cms-page > .admin-card, .cms-page > div > .admin-card {
+    padding: 21px;
+}
+
+/* Match the public hero colors in the existing website-content preview. */
+.website-preview-home, .website-preview-about {
+    background: #f3f6fa;
+    color: var(--navy);
+    border-color: #d6e2f2;
+}
+
+    .website-preview-home p, .website-preview-about p {
+        color: #435872;
+    }
+
+.settings-section, .cms-editor {
+    background: #f7faff;
+    border-color: #d8e3f2;
+}
+
+.admin-actions .btn-flat {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: white;
+    color: var(--navy);
+    text-transform: none;
+}
+
+table.org-datatable thead th {
+    background: #eaf1fb;
+    color: var(--navy);
+}
+
+@media (min-width: 761px) and (max-width: 1000px) {
+    .hero-content {
+        gap: 24px;
+    }
+
+    .home-hero {
+        min-height: 480px;
+    }
+}
+
+@media (max-width: 1000px) {
+    .dashboard-page .summary-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .home-hero {
+        min-height: 0;
+    }
+
+    .hero-content {
+        grid-template-columns: minmax(0,1fr);
+        gap: 22px;
+        padding: 32px 0 20px;
+    }
+
+    .home-hero h1 {
+        font-size: clamp(34px, 7.6vw, 46px);
+        margin-bottom: 13px;
+    }
+
+    .hero-kicker {
+        margin-bottom: 13px;
+    }
+
+    .hero-visual {
+        padding-right: 7px;
+    }
+
+    .hero-photo {
+        aspect-ratio: 1.55;
+        border-radius: 15px 35px 15px 15px;
+        max-height: 320px;
+    }
+
+
+    .hero-scroll {
+        position: static;
+        justify-content: center;
+    }
+
+    .about-intro, .announcements-intro, .contact-page .contact-hero {
+        padding: 25px 0;
+    }
+
+        .about-intro p, .announcements-intro p, .contact-page .contact-hero p {
+            font-size: 14px;
+        }
+
+
+    .login-redesign {
+        min-height: 0;
+    }
+
+    .login-intro {
+        display: flex;
+        padding: 19px 22px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+        .login-intro .org-logo, .login-intro img {
+            display: none;
+        }
+
+
+    .login-intro-copy h2 {
+        font-size: 22px;
+    }
+
+
+    .dashboard-page .membership-charts, .dashboard-page .trend-charts {
+        grid-template-columns: minmax(0,1fr);
+    }
+
+    .dashboard-page .summary-grid span {
+        max-width: 100%;
+        min-height: 32px;
+    }
+
+    .dashboard-page .summary-grid .admin-card {
+        min-height: 110px;
+        padding: 11px;
+    }
+
+    .dashboard-page .chart-grid .admin-card, .cms-page > .admin-card,
+    .cms-page > div > .admin-card {
+        padding: 14px;
+    }
+
+    .analytics-tabs, .records-tabs {
+        width: 100%;
+    }
+
+        .analytics-tabs button, .records-tabs button {
+            flex: 1 1 auto;
+            min-height: 38px;
+            white-space: normal;
+        }
+
+    .records-panel .dashboard-heading > .site-button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 390px) {
+    .dashboard-page .summary-grid strong {
+        font-size: 26px;
+    }
+
+    .dashboard-page .summary-grid span {
+        font-size: 11px;
+    }
+
+    .admin-shell main {
+        padding: 12px;
+    }
+}
+
+/* Page layouts: the public pages have a lighter identity than the navy header. */
+.intro-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px;
+    align-items: center;
+    min-height: 145px;
+    gap: 30px;
+}
+
+.intro-copy {
+    min-width: 0;
+}
+
+    .intro-copy p {
+        max-width: 690px;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.about-intro, .announcements-intro {
+    padding: 24px 0;
+}
+
+/* Home and About: photo framing and a readable transition between sections. */
+.home-hero {
+    min-height: clamp(500px, 69svh, 650px);
+}
+
+.hero-content {
+    padding-top: 36px;
+    padding-bottom: 62px;
+}
+
+.hero-photo {
+    aspect-ratio: 1.29;
+    max-height: 485px;
+}
+
+.section-heading p {
+    margin-bottom: 0;
+}
+
+.purpose-photo-frame {
+    position: relative;
+    min-width: 0;
+    padding: 8px 0 8px 8px;
+}
+
+
+    .purpose-photo-frame .site-photo {
+        position: relative;
+        display: block;
+        border-radius: 12px 32px 12px 12px;
+        width: 100%;
+        aspect-ratio: 1.55;
+    }
+
+.purpose-copy {
+    min-width: 0;
+}
+
+    .purpose-copy .site-checklist {
+        display: grid;
+        gap: 8px;
+    }
+
+        .purpose-copy .site-checklist li {
+            margin: 0;
+            padding: 10px 12px;
+            border-left: 2px solid #bdd1ec;
+            background: #f5f8fd;
+            border-radius: 0 7px 7px 0;
+        }
+
+.about-purpose, .home-community {
+    padding-block: 37px;
+}
+
+.light-cta, .light-cta.inset-cta {
+    background: #f4f7fb;
+    color: var(--navy);
+    padding: 22px 0 34px;
+}
+
+    .light-cta .site-width, .light-cta.inset-cta .site-width {
+        background: #f3f6fa;
+        color: var(--navy);
+        border: 1px solid #dbe4ef;
+        border-left: 4px solid var(--gold);
+        border-radius: 14px;
+        padding: 26px 28px;
+    }
+
+    .light-cta p {
+        color: #435872;
+    }
+
+    .light-cta .outline-button {
+        color: var(--blue);
+        border-color: #b9cde8;
+    }
+
+.contact-page .contact-hero-action {
+    flex: none;
+    display: flex;
+    gap: 25px;
+    align-items: center;
+}
+
+
+
+
+.contact-page .site-width {
+    width: calc(100% - 48px);
+    max-width: 1240px;
+}
+
+.contact-page .contact-organization-panel {
+    border-top: 3px solid #9dbde8;
+}
+
+.contact-page .contact-office-panel {
+    border-top: 3px solid #e8bc50;
+}
+
+.contact-page .contact-faq-panel {
+    border-top: 3px solid #9dbde8;
+}
+
+.contact-page .faq-cards {
+    display: grid;
+    gap: 7px;
+    border: 0;
+    padding-top: 3px;
+}
+
+    .contact-page .faq-cards .contact-faq-item {
+        border: 1px solid #dfe7f2;
+        border-radius: 8px;
+        padding: 0 13px;
+        background: #fbfcfe;
+    }
+
+        .contact-page .faq-cards .contact-faq-item[open] {
+            border-color: #b6cbea;
+            background: #f4f8ff;
+        }
+
+        .contact-page .faq-cards .contact-faq-item summary {
+            min-height: 49px;
+        }
+
+/* Announcements: emphasize the latest article without inventing content. */
+
+
+.announcement-card-content {
+    min-width: 0;
+}
+
+.announcement-page .featured-announcement {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    background: #fff;
+    border-left: 4px solid var(--gold);
+}
+
+
+
+/* Account pages: section cards, accessible input spacing, and a photo panel. */
+.login-community-panel {
+    gap: 22px;
+}
+
+.login-photo-frame {
+    position: relative;
+    margin-top: auto;
+    padding: 0 8px 8px 0;
+}
+
+
+    .login-photo-frame img {
+        position: relative;
+        aspect-ratio: 1.45;
+        margin: 0;
+        border-radius: 10px 27px 10px 10px;
+    }
+
+
+
+.login-register-panel {
+    background: #f4f7fc;
+    border: 1px solid #e0e8f3;
+    border-radius: 8px;
+    padding: 13px 10px;
+}
+
+.registration-page {
+    max-width: 1020px;
+}
+
+.registration-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    background: #f3f6fa;
+    border: 1px solid #d9e4f3;
+    border-left: 4px solid var(--gold);
+    border-radius: 12px;
+    padding: 17px 20px;
+}
+
+    .registration-intro h1 {
+        color: var(--navy);
+        font-size: clamp(25px, 3vw, 32px);
+    }
+
+    .registration-intro p {
+        margin: 4px 0 0;
+    }
+
+
+.registration-card {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+}
+
+.registration-section {
+    margin-bottom: 13px;
+    padding: 18px 20px 16px;
+    border: 1px solid #dce4ef;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 3px 12px #0b204505;
+    min-width: 0;
+}
+
+.registration-card .registration-section .form-section-title {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #e5ebf4;
+    border-radius: 0;
+    padding: 0 0 12px;
+    margin-bottom: 15px;
+}
+
+.registration-section .form-section-title i {
+    display: grid;
+    place-items: center;
+    background: #e8f0fc;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+}
+
+.registration-section .registration-form-grid {
+    gap: 8px 18px;
+}
+
+.registration-section .organization-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+}
+
+.registration-card .password-checks {
+    padding: 12px 14px !important;
+    margin-top: 6px !important;
+}
+
+.password-checks h6 {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    color: var(--navy);
+    font-size: 13px;
+    margin: 0 0 5px;
+}
+
+    .password-checks h6 i {
+        color: var(--blue);
+        font-size: 17px;
+    }
+
+.password-checks ul {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 5px 12px;
+}
+
+.registration-card .form-button-row {
+    border: 1px solid #dce4ef;
+    border-radius: 10px;
+    background: white;
+    margin: 0;
+    padding: 12px 15px;
+}
+
+.registration-section .admin-fields {
+    margin-top: 15px;
+    padding: 12px;
+    background: #f5f8fd;
+    border-radius: 8px;
+}
+
+.admin-shell .registration-card {
+    max-width: 1020px;
+}
+
+.registration-card .editor-title {
+    background: white;
+    border: 1px solid #dce4ef;
+    border-radius: 10px;
+    padding: 13px 16px;
+    margin-bottom: 12px;
+}
+
+/* Admin screens: distinct headers, form areas, and table layout. */
+.admin-heading-group {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-width: 0;
+}
+
+    .admin-heading-group > div {
+        min-width: 0;
+    }
+
+.admin-section-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    background: #f3f6fa;
+    border: 1px solid #dce5f3;
+    border-left: 3px solid var(--gold);
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+    .admin-section-banner h2, .admin-section-banner h5 {
+        color: var(--navy);
+        font-size: 20px;
+        margin: 0;
+    }
+
+    .admin-section-banner p {
+        font-size: 13px;
+        margin: 4px 0 0;
+    }
+
+.member-directory-header {
+    background: #f4f8fd;
+    border-left: 3px solid var(--gold);
+    border-radius: 9px;
+    padding: 13px;
+}
+
+
+.member-filter-bar {
+    border: 1px solid #e0e8f3;
+    border-radius: 9px;
+    background: #fbfcfe;
+    padding: 11px 13px;
+}
+
+.committee-tabs {
+    padding: 5px;
+    background: #e8eff9;
+    border: 1px solid #dbe5f3;
+    border-radius: 10px;
+    width: fit-content;
+    max-width: 100%;
+    margin-bottom: 14px;
+}
+
+    .committee-tabs button {
+        min-height: 40px;
+        padding: 7px 17px;
+    }
+
+.cms-page .website-content-editor {
+    max-width: none;
+}
+
+.website-editor-grid {
+    grid-template-columns: minmax(0,1.2fr) minmax(0,1fr);
+}
+
+.announcement-editor-grid {
+    display: grid;
+    grid-template-columns: minmax(0,1.3fr) minmax(0,1fr);
+    align-items: start;
+    gap: 20px;
+}
+
+.announcement-editor-fields {
+    min-width: 0;
+}
+
+.cms-page .announcement-preview {
+    margin: 0;
+    min-width: 0;
+}
+
+.cms-page .cms-editor {
+    border-radius: 12px;
+}
+
+.cms-page #announcementFormDataEditor {
+    max-width: none;
+}
+
+.cms-page .organization-settings-form {
+    max-width: none !important;
+    display: grid;
+    grid-template-columns: minmax(0,1.3fr) minmax(0,1fr);
+    align-items: start;
+    gap: 16px;
+}
+
+.organization-settings-form > .settings-section {
+    margin: 0;
+}
+
+.organization-settings-form > .admin-actions {
+    grid-column: 1/-1;
+    border-top: 1px solid #e0e7f2;
+    padding-top: 13px;
+    margin: 0;
+}
+
+/* Cards in a dashboard stay concise; tabs prevent all six charts/tables
+   from competing for attention at once. */
+.dashboard-overview .admin-heading-group h1 {
+    margin: 0 0 4px;
+    color: var(--navy);
+}
+
+.dashboard-page .summary-grid .admin-card {
+    padding: 15px 16px;
+    min-height: 102px;
+}
+
+.dashboard-page .summary-grid strong {
+    line-height: 1.12;
+}
+
+.dashboard-page .chart-grid .admin-card {
+    border-top: 2px solid #bdd0eb;
+}
+
+    .dashboard-page .chart-grid .admin-card h5 {
+        color: var(--navy);
+    }
+
+.profile-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0 7px;
+}
+
+    .profile-heading p {
+        margin: 0;
+    }
+
+
+.profile-summary .profile-avatar {
+    border: 3px solid #fff;
+    box-shadow: 0 2px 8px #0b204510;
+}
+
+.profile-identity {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.profile-details-card {
+    border-top: 3px solid #b8cdeb;
+}
+
+.profile-columns .profile-details-card:last-child {
+    border-top-color: #e7bc59;
+}
+
+.admin-shell .profile-heading h1 {
+    display: block;
+}
+
+@media (max-width: 1100px) {
+    .cms-page .organization-settings-form {
+        grid-template-columns: minmax(0,1fr);
+    }
+}
+
+@media (min-width: 761px) and (max-width: 1050px) {
+
+    .registration-section .organization-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .intro-layout {
+        grid-template-columns: minmax(0,1fr);
+        min-height: 0;
+        gap: 0;
+    }
+
+
+    .about-intro, .announcements-intro {
+        padding: 23px 0;
+    }
+
+    .home-hero {
+        min-height: 0;
+    }
+
+    .hero-content {
+        padding: 25px 0 17px;
+    }
+
+    .hero-photo {
+        aspect-ratio: 1.55;
+    }
+
+    .about-purpose, .home-community {
+        padding-block: 26px;
+    }
+
+    .light-cta .site-width, .light-cta.inset-cta .site-width {
+        padding: 20px 17px;
+    }
+
+    .contact-page .site-width {
+        width: calc(100% - 32px);
+    }
+
+    .contact-page .contact-hero-action {
+        width: 100%;
+    }
+
+        .contact-page .contact-hero-action .site-button {
+            width: 100%;
+        }
+
+    .contact-page .faq-cards .contact-faq-item {
+        padding: 0 10px;
+    }
+
+    .announcement-page .featured-announcement {
+        display: block;
+    }
+
+    .login-photo-frame {
+        display: none;
+    }
+
+
+    .login-actions > button {
+        min-height: 44px;
+    }
+
+    .registration-intro {
+        padding: 13px 14px;
+    }
+
+
+    .registration-section {
+        padding: 14px 12px 10px;
+    }
+
+        .registration-section .registration-form-grid,
+        .registration-section .organization-grid {
+            grid-template-columns: minmax(0,1fr);
+        }
+
+    .password-checks ul {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .registration-input > label, .login-input > label {
+        min-height: 20px;
+        padding-right: 59px;
+    }
+
+    .registration-input.password-input > label {
+        font-size: 12px !important;
+    }
+
+    .registration-card .form-button-row {
+        margin: 0;
+        padding: 11px;
+    }
+
+    .admin-heading-group {
+        align-items: flex-start;
+        gap: 9px;
+    }
+
+
+    .admin-section-banner {
+        padding: 11px;
+    }
+
+    .member-directory-header > .site-button {
+        width: 100%;
+    }
+
+    .member-filter-bar {
+        grid-template-columns: minmax(0,1fr);
+        padding: 10px;
+    }
+
+    .committee-tabs {
+        width: 100%;
+        display: flex;
+    }
+
+        .committee-tabs button {
+            min-width: 0;
+            flex: 1 1 auto;
+            padding: 7px 8px;
+        }
+
+    .website-editor-grid, .announcement-editor-grid {
+        grid-template-columns: minmax(0,1fr);
+    }
+
+    .dashboard-page .summary-grid .admin-card {
+        padding: 10px 11px;
+        min-height: 113px;
+    }
+
+    .profile-heading {
+        padding-top: 0;
+    }
+
+    .profile-summary .profile-avatar {
+        width: 50px;
+        height: 50px;
+    }
+}
+
+@media (max-width: 390px) {
+    .password-checks ul {
+        grid-template-columns: minmax(0,1fr);
+    }
+
+    .registration-input > label, .login-input > label {
+        font-size: 12px !important;
+    }
+
+    .registration-intro h1 {
+        font-size: 24px;
+    }
+}
+
+/* The Materialize row clearfix should not create an empty grid cell here. */
+.member-filter-bar::before, .member-filter-bar::after {
+    display: none;
+}
+
+/* Keep long table cells in the sideways-scrollable table region on mobile. */
+.table-scroll, .directory-table-wrap {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* Editorial public pages: photographs and content, rather than decorative artwork. */
+.home-hero {
+    display: block;
+    min-height: 0;
+    background: #f8f6f1;
+    border-bottom: 3px solid var(--gold);
+}
+
+.hero-content {
+    width: 100%;
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+    align-items: stretch;
+    padding: 0;
+    gap: 0;
+    min-height: 470px;
+}
+
+.hero-copy {
+    align-self: center;
+    padding: 48px 36px 42px max(24px, calc((100vw - 1240px) / 2));
+}
+
+.hero-kicker {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    margin-bottom: 14px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .065em;
+    text-transform: uppercase;
+}
+
+.home-hero h1 {
+    font-size: clamp(38px, 4.1vw, 64px);
+    line-height: 1.09;
+    letter-spacing: -.045em;
+    margin: 0 0 16px;
+}
+
+.home-hero .site-lead {
+    line-height: 1.65;
+    font-size: 16px;
+}
+
+.home-hero .site-actions {
+    margin-top: 23px;
+}
+
+.hero-visual {
+    padding: 0;
+    display: flex;
+    min-height: 100%;
+}
+
+.hero-photo {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    min-height: 470px;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: 56% center;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.hero-scroll {
+    position: static;
+    margin-top: 22px;
+    color: var(--blue);
+}
+
+    .hero-scroll i {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        padding: 0;
+    }
+
+.site-section {
+    padding-block: 42px;
+}
+
+.home-features {
+    background: white;
+    border-bottom: 1px solid var(--border);
+}
+
+.home-feature-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+    gap: 28px;
+    align-items: start;
+}
+
+    .home-feature-layout .section-heading h2 {
+        font-size: clamp(24px, 2.2vw, 32px);
+        margin: 0 0 12px;
+    }
+
+    .home-feature-layout .feature-cards {
+        margin-top: 0;
+        gap: 0;
+    }
+
+.home-features .site-card, .about-roles .site-card {
+    border: 0;
+    border-left: 1px solid #dce3ee;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    padding: 4px 19px;
+}
+
+    .home-features .site-card h3, .about-roles .site-card h3 {
+        font-size: 17px;
+        line-height: 1.4;
+    }
+
+.home-announcements {
+    background: #f3f6fa;
+}
+
+    .home-announcements .announcement-card {
+        background: white;
+        border: 1px solid #dce3ee;
+        border-radius: 8px;
+        border-top: 3px solid #a9c2e6;
+        padding: 21px;
+        box-shadow: none;
+    }
+
+.home-community, .about-purpose {
+    background: white;
+}
+
+.purpose-photo-frame {
+    padding: 0;
+}
+
+    .purpose-photo-frame .site-photo {
+        aspect-ratio: 1.55;
+        border-radius: 8px;
+        box-shadow: none;
+    }
+
+.purpose-copy h2 {
+    font-size: clamp(27px, 3vw, 38px);
+    letter-spacing: -.035em;
+}
+
+.purpose-copy .site-checklist {
+    gap: 0;
+}
+
+    .purpose-copy .site-checklist li {
+        background: transparent;
+        border: 0;
+        border-top: 1px solid #e3e8ef;
+        border-radius: 0;
+        padding: 11px 0;
+    }
+
+.about-intro {
+    background: #f8f6f1;
+    padding: 35px 0;
+    border-bottom: 1px solid #e3e0d9;
+}
+
+.about-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+}
+
+.about-intro h1 {
+    font-size: clamp(32px, 4vw, 48px);
+    margin: 0 0 10px;
+    letter-spacing: -.035em;
+}
+
+.about-intro p {
+    margin-bottom: 0;
+}
+
+.about-roles {
+    background: #f2f6fb;
+}
+
+.light-cta, .light-cta.inset-cta {
+    background: #eaf1fb;
+    padding: 27px 0;
+    border-top: 1px solid #d7e3f1;
+}
+
+    .light-cta .site-width, .light-cta.inset-cta .site-width {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+    }
+
+.announcements-intro {
+    background: white;
+    padding: 30px 0 23px;
+    border-bottom: 1px solid var(--border);
+}
+
+.announcements-heading h1 {
+    margin-top: 0;
+}
+
+.announcements-heading p {
+    margin-bottom: 0;
+}
+
+.announcement-page {
+    background: #f3f6fa;
+    padding-top: 25px;
+}
+
+    .announcement-page .announcement-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: none;
+        padding: 22px;
+    }
+
+    .announcement-page .featured-announcement {
+        display: block;
+        border-left: 4px solid var(--gold);
+        background: white;
+        padding: 28px;
+    }
+
+        .announcement-page .featured-announcement h3 {
+            font-size: clamp(21px, 3vw, 31px);
+            line-height: 1.3;
+        }
+
+.contact-page .contact-hero {
+    padding: 28px 0;
+    background: #f8f6f1;
+}
+
+.contact-page .contact-panel {
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+.contact-page .faq-cards {
+    gap: 0;
+}
+
+    .contact-page .faq-cards .contact-faq-item {
+        border: 0;
+        border-bottom: 1px solid #dfe6ee;
+        border-radius: 0;
+        padding: 0 7px;
+        background: white;
+    }
+
+        .contact-page .faq-cards .contact-faq-item[open] {
+            background: #f5f8fc;
+            border-color: #dfe6ee;
+        }
+
+/* Account forms: the photograph is part of the layout, not a floating card. */
+.login-redesign {
+    background: #f3f6fa;
+    padding: 32px 24px;
+}
+
+.login-box {
+    max-width: 1050px;
+    border-radius: 10px;
+    box-shadow: 0 4px 16px #0b20450b;
+}
+
+.login-community-panel {
+    background: #eaf1fb;
+    padding: 28px 0 0;
+    gap: 20px;
+}
+
+    .login-community-panel > .org-logo, .login-intro-copy {
+        margin-inline: 26px;
+    }
+
+        .login-intro-copy h2 {
+            font-size: clamp(26px, 2.7vw, 36px);
+            letter-spacing: -.035em;
+        }
+
+.login-photo-frame {
+    margin-top: auto;
+    padding: 0;
+}
+
+    .login-photo-frame img {
+        width: 100%;
+        aspect-ratio: 1.28;
+        border: 0;
+        border-radius: 0;
+        object-fit: cover;
+    }
+
+.login-fields {
+    padding: 30px clamp(22px, 4vw, 46px);
+}
+
+.login-register-panel {
+    background: none;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    text-align: center;
+}
+
+.registration-intro {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #d7e1ed;
+    border-radius: 0;
+    padding: 8px 0 17px;
+}
+
+.registration-section {
+    border-radius: 8px;
+    box-shadow: none;
+    margin-bottom: 12px;
+}
+
+.profile-summary {
+    background: white;
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+    .profile-summary .profile-assignment {
+        background: #f2f6fb;
+        border-radius: 6px;
+    }
+
+/* Administration: neutral surfaces and compact information hierarchy. */
+.admin-body {
+    background: #f3f5f9;
+}
+
+.admin-card, .directory-card {
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+.dashboard-overview, .admin-section-banner, .member-directory-header {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #dce3ee;
+    border-radius: 0;
+    padding: 0 0 14px;
+    margin-bottom: 14px;
+}
+
+.dashboard-page .summary-grid {
+    gap: 10px;
+}
+
+    .dashboard-page .summary-grid .admin-card {
+        min-height: 96px;
+        padding: 13px 15px;
+    }
+
+.dashboard-page .chart-grid .admin-card {
+    border-top: 1px solid var(--border);
+}
+
+.member-filter-bar, .committee-tabs, .website-page-tabs, .analytics-tabs {
+    background: #f5f7fa;
+    border-radius: 6px;
+}
+
+.settings-section, .cms-editor {
+    background: #fff;
+    border-radius: 8px;
+}
+
+.website-preview-home {
+    background: #f8f6f1;
+}
+
+.website-preview-about {
+    background: #f8f6f1;
+}
+
+@media (max-width: 1100px) {
+    .home-feature-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    .hero-copy {
+        padding-inline: 24px;
+    }
+
+    .home-features .site-card:first-child, .about-roles .site-card:first-child {
+        border-left: 0;
+        padding-left: 0;
+    }
+}
+
+@media (max-width: 760px) {
+    .hero-content {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+        gap: 0;
+    }
+
+    .hero-copy {
+        padding: 28px 20px 22px;
+    }
+
+    .hero-photo {
+        min-height: 0;
+        height: auto;
+        aspect-ratio: 1.65;
+    }
+
+    .hero-scroll {
+        margin-top: 14px;
+    }
+
+    .site-section {
+        padding-block: 28px;
+    }
+
+    .home-feature-layout .feature-cards, .about-roles .role-cards {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .home-features .site-card, .about-roles .site-card,
+    .home-features .site-card:first-child, .about-roles .site-card:first-child {
+        border: 0;
+        border-top: 1px solid #dce3ee;
+        padding: 16px 0;
+    }
+
+    .about-intro, .announcements-intro, .contact-page .contact-hero {
+        padding-block: 23px;
+    }
+
+    .login-community-panel {
+        padding: 18px 0 0;
+        gap: 12px;
+    }
+
+        .login-community-panel > .org-logo, .login-intro-copy {
+            margin-inline: 17px;
+        }
+
+    .login-photo-frame {
+        display: block;
+    }
+
+        .login-photo-frame img {
+            aspect-ratio: 2.5;
+            object-position: 50% 45%;
+        }
+
+    .login-fields {
+        padding: 22px 17px;
+    }
+
+    .dashboard-page .summary-grid .admin-card {
+        min-height: 105px;
+        padding: 11px;
+    }
+}
+
+@media (max-width: 760px) {
+    .hero-visual {
+        padding: 0;
+    }
+
+    .hero-photo {
+        border-radius: 0;
+        max-height: none;
+    }
+
+    .login-photo-frame img {
+        display: block;
+    }
+}
+
+/* Campus Editorial: a playful public identity without changing application behavior. */
+.public-shell .campus-hero {
+    background: #faf8f3;
+    border-bottom: 0;
+    padding: 24px 0;
+}
+
+.campus-hero .hero-content {
+    width: calc(100% - 48px);
+    max-width: 1240px;
+    grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+    align-items: stretch;
+    min-height: 450px;
+    gap: 24px;
+}
+
+.campus-hero .hero-copy {
+    padding: 30px 16px 30px 0;
+}
+
+.campus-hero .hero-kicker {
+    border-left: 3px solid var(--gold);
+    padding-left: 10px;
+    margin-bottom: 16px;
+}
+
+.campus-hero h1 {
+    font-size: clamp(38px, 4.1vw, 62px);
+    line-height: 1.06;
+    overflow-wrap: anywhere;
+}
+
+.campus-hero .site-lead {
+    max-width: 480px;
+}
+
+.campus-hero .hero-visual {
+    position: relative;
+    display: block;
+    min-height: 0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.campus-hero .hero-photo {
+    display: block;
+    min-height: 450px;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+    object-position: 60% center;
+    border-radius: 0;
+}
+
+.campus-hero .hero-scroll {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 13px 18px;
+    background: var(--gold);
+    color: var(--navy);
+    border-radius: 0 7px 0 0;
+    font-size: 13px;
+}
+
+    .campus-hero .hero-scroll:hover {
+        background: #ffe08a;
+    }
+
+    .campus-hero .hero-scroll:focus-visible {
+        outline-offset: -4px;
+    }
+
+.public-shell .home-features {
+    background: white;
+    padding-block: 36px;
+}
+
+.campus-features {
+    display: block;
+}
+
+    .campus-features .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 22px;
+        margin-bottom: 20px;
+    }
+
+        .campus-features .section-heading h2 {
+            max-width: 480px;
+            margin: 0;
+        }
+
+        .campus-features .section-heading p {
+            max-width: 420px;
+            margin: 0;
+        }
+
+    .campus-features .campus-bento {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        gap: 12px;
+    }
+
+.home-features .campus-bento .campus-feature {
+    padding: 20px;
+    border: 1px solid #dce5f0;
+    border-radius: 9px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+    box-shadow: none;
+}
+
+.campus-bento .campus-feature .card-icon {
+    flex: 0 0 42px;
+}
+
+.campus-bento .campus-feature h3 {
+    margin: 0 0 7px;
+    color: var(--navy);
+    font-size: 19px;
+}
+
+.campus-bento .campus-feature p {
+    margin: 0;
+}
+
+.home-features .campus-bento .campus-feature-primary {
+    grid-row: span 2;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: stretch;
+    overflow: hidden;
+    background: var(--blue);
+    color: white;
+    border-color: var(--blue);
+}
+
+.campus-bento .feature-photo {
+    display: block;
+    width: 100%;
+    height: 145px;
+    object-fit: cover;
+    object-position: 50% 48%;
+}
+
+.campus-bento .feature-copy {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 20px;
+}
+
+.campus-bento .campus-feature-primary h3,
+.campus-bento .campus-feature-primary p {
+    color: white;
+}
+
+.campus-bento .campus-feature-primary .card-icon {
+    background: var(--gold);
+    color: var(--navy);
+}
+
+.campus-bento .campus-feature-updates {
+    background: #fff6df;
+    border-color: #eedfb5;
+    align-items: center;
+}
+
+.campus-bento .campus-feature-members {
+    background: #edf4fd;
+    align-items: center;
+}
+
+    .campus-bento .campus-feature-members .card-icon {
+        background: #dceaff !important;
+        color: var(--blue) !important;
+    }
+
+.public-shell .home-announcements {
+    background: #f3f6fa;
+    padding-block: 35px;
+}
+
+.home-announcements .campus-bulletin {
+    grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 13px;
+}
+
+    .home-announcements .campus-bulletin .announcement-card {
+        border-top-color: #dce3ee;
+        padding: 19px;
+    }
+
+        .home-announcements .campus-bulletin .announcement-card:first-child {
+            border-top: 4px solid var(--blue);
+            background: white;
+        }
+
+            .home-announcements .campus-bulletin .announcement-card:first-child h3 {
+                font-size: 21px;
+                line-height: 1.3;
+            }
+
+        .home-announcements .campus-bulletin .announcement-card:only-child {
+            grid-column: 1 / -1;
+        }
+
+    .home-announcements .campus-bulletin:has(> .announcement-card:nth-child(2):last-child) {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    }
+
+.public-shell .home-community {
+    padding-block: 35px;
+}
+
+.home-community .split-layout {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 32px;
+}
+
+.home-community .purpose-photo-frame img {
+    aspect-ratio: 1.65;
+}
+
+.public-shell .campus-join {
+    background: #e5effc;
+    border-top: 1px solid #d0def0;
+    border-bottom: 0;
+    padding-block: 25px;
+}
+
+    .public-shell .campus-join h2 {
+        color: var(--navy);
+    }
+
+    .public-shell .campus-join p {
+        margin-bottom: 0;
+    }
+
+/* About: a short photographic introduction, followed by purpose and audiences. */
+.public-shell .about-intro {
+    background: #edf3fb;
+    padding: 28px 0;
+}
+
+.about-intro .about-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: center;
+    gap: 40px;
+}
+
+.about-intro .intro-copy {
+    border-left: 4px solid var(--gold);
+    padding-left: 19px;
+}
+
+    .about-intro .intro-copy p {
+        font-size: 16px;
+        line-height: 1.65;
+    }
+
+.about-intro .purpose-photo-frame {
+    min-width: 0;
+}
+
+    .about-intro .purpose-photo-frame img {
+        width: 100%;
+        aspect-ratio: 2.15;
+        object-fit: cover;
+        object-position: center 48%;
+        border-radius: 8px;
+    }
+
+.about-purpose-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: 36px;
+}
+
+    .about-purpose-layout .purpose-copy p {
+        margin-bottom: 0;
+    }
+
+.purpose-benefits .site-checklist {
+    display: grid;
+    gap: 9px;
+    margin: 0;
+}
+
+    .purpose-benefits .site-checklist li {
+        min-width: 0;
+        margin: 0;
+        padding: 12px;
+        border-left: 3px solid #a9c6eb;
+        background: #f3f7fd;
+        border-radius: 0 5px 5px 0;
+    }
+
+    .purpose-benefits .site-checklist i {
+        color: var(--blue);
+        flex: 0 0 22px;
+    }
+
+.about-roles .campus-role-grid {
+    grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr));
+    gap: 13px;
+    margin-top: 17px;
+}
+
+    .about-roles .campus-role-grid .site-card {
+        background: white;
+        border: 1px solid #dce5ef;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: none;
+    }
+
+        .about-roles .campus-role-grid .site-card:first-child {
+            background: #e5effc;
+            border-color: #c9dcf3;
+        }
+
+        .about-roles .campus-role-grid .site-card:nth-child(2) {
+            background: #fff8e7;
+            border-color: #eddcb1;
+        }
+
+        .about-roles .campus-role-grid .site-card h3 {
+            color: var(--navy);
+        }
+
+/* Bulletin: a featured story with its own date rail, then compact news articles. */
+.public-shell .announcements-intro {
+    padding: 27px 0;
+    background: #f8f6f1;
+}
+
+.announcements-heading h1 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+    .announcements-heading h1 i {
+        display: grid;
+        place-items: center;
+        flex: 0 0 44px;
+        height: 44px;
+        background: #ffe6a0;
+        border-radius: 8px;
+        font-size: 28px;
+        color: var(--navy);
+    }
+
+.announcement-page .campus-news-grid {
+    gap: 15px;
+    align-items: start;
+}
+
+    .announcement-page .campus-news-grid .announcement-card {
+        padding: 21px;
+        border-top: 3px solid #aec6e9;
+        background: white;
+        border-radius: 8px;
+    }
+
+    .announcement-page .campus-news-grid .featured-announcement {
+        display: grid;
+        grid-template-columns: minmax(150px, .24fr) minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+        padding: 23px;
+        background: #f0f5fc;
+        border: 1px solid #cbdcf1;
+        border-left: 4px solid var(--gold);
+    }
+
+.featured-announcement .announcement-date {
+    padding: 5px 14px 5px 0;
+    border-right: 1px solid #cad9ee;
+}
+
+.featured-announcement .announcement-card-content h3 {
+    margin-top: 0;
+    color: var(--navy);
+}
+
+.announcement-page .empty-state {
+    border: 1px dashed #a9c2e5;
+    background: #fff;
+    max-width: 740px;
+    margin-inline: auto;
+}
+
+/* Contact: keep related information together and give FAQs their own column. */
+.contact-page .campus-help-board {
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.contact-page .campus-help-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+}
+
+.contact-page .campus-help-board .contact-office-panel {
+    background: #fff8e7;
+    border-color: #e9dbb8;
+}
+
+.contact-page .campus-help-board .contact-office-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.contact-page .campus-help-board .contact-faq-panel {
+    border-top: 3px solid var(--blue);
+    padding-bottom: 17px;
+}
+
+.contact-page .campus-help-board .contact-faq-item {
+    border-bottom: 1px solid #dbe4f2;
+    padding: 1px 10px;
+}
+
+    .contact-page .campus-help-board .contact-faq-item[open] {
+        background: #eaf2fd;
+        border-left: 3px solid var(--blue);
+        padding-left: 7px;
+    }
+
+    .contact-page .campus-help-board .contact-faq-item summary:hover {
+        color: var(--blue);
+    }
+
+    .contact-page .campus-help-board .contact-faq-item[open] summary i {
+        background: var(--blue);
+        color: white;
+    }
+
+/* Sign-in: inviting photo pane, with the original compact account form. */
+.public-shell .login-redesign {
+    min-height: 0;
+    background: #f5f7fb;
+    padding: 35px 24px;
+}
+
+.campus-login {
+    max-width: 1040px;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+    border-radius: 10px;
+}
+
+    .campus-login .login-community-panel {
+        padding: 0;
+        background: #e6effc;
+        gap: 0;
+    }
+
+    .campus-login .login-campus-copy {
+        padding: 26px 28px 24px;
+    }
+
+        .campus-login .login-campus-copy .org-logo {
+            margin-bottom: 22px;
+        }
+
+    .campus-login .login-intro-copy {
+        margin: 0;
+    }
+
+        .campus-login .login-intro-copy h2 {
+            font-size: clamp(26px, 2.8vw, 39px);
+            color: var(--navy);
+        }
+
+    .campus-login .login-photo-frame {
+        position: relative;
+        display: flex;
+        flex: 1 1 auto;
+        margin-top: 0;
+        min-height: 190px;
+    }
+
+        .campus-login .login-photo-frame img {
+            position: absolute;
+            inset: 0;
+            display: block;
+            width: 100%;
+            height: 100%;
+            min-height: 190px;
+            aspect-ratio: auto;
+            object-fit: cover;
+            object-position: 50% 50%;
+            border-radius: 0;
+        }
+
+    .campus-login .login-fields {
+        padding: 34px clamp(22px, 3vw, 42px);
+    }
+
+    .campus-login .login-register-panel {
+        background: #f2f6fd;
+        border: 1px solid #d9e4f2;
+        border-radius: 6px;
+    }
+
+/* Registration: visible milestones in the same single form (no extra state). */
+.campus-registration .registration-intro {
+    background: #eaf1fc;
+    padding: 18px 21px;
+    border-left: 4px solid var(--gold);
+    border-radius: 6px;
+}
+
+.campus-registration .registration-section {
+    border-radius: 8px;
+    padding: 19px;
+    margin-bottom: 12px;
+}
+
+.campus-registration .registration-card .form-section-title {
+    color: var(--navy);
+    padding-bottom: 12px;
+}
+
+.campus-registration .registration-personal {
+    border-left: 4px solid var(--blue);
+}
+
+.campus-registration .registration-account {
+    border-left: 4px solid #d7a91c;
+}
+
+.campus-registration .registration-organization {
+    border-left: 4px solid #7997c3;
+}
+
+.campus-registration .registration-account .form-section-title i {
+    background: #fff0c9;
+    color: #805800;
+}
+
+.campus-registration .registration-organization .form-section-title i {
+    background: #e5edf8;
+}
+
+.campus-registration .registration-section .personal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.campus-registration .password-checks {
+    background: #f3f6fb;
+    border-left: 1px solid #dce3ed;
+}
+
+    .campus-registration .password-checks li {
+        padding: 6px 8px;
+        background: white;
+        border: 1px solid #dce4ef;
+        border-radius: 5px;
+        transition: background-color .15s, border-color .15s;
+    }
+
+        .campus-registration .password-checks li.met {
+            background: #e7f5ed;
+            color: #186143;
+            border-color: #a9d6bc;
+        }
+
+.campus-registration .registration-card .form-button-row {
+    background: #eaf1fc;
+    border-color: #d4e1f4;
+}
+
+/* Meaningful feedback, not extra features. Only action elements get pointer cues. */
+.public-shell .site-button {
+    transition: background-color .15s, border-color .15s;
+}
+
+.campus-bento .campus-feature, .campus-role-grid .site-card,
+.campus-bulletin .announcement-card, .campus-news-grid .announcement-card {
+    transition: border-color .16s, box-shadow .16s;
+}
+
+    .campus-bento .campus-feature:hover, .campus-role-grid .site-card:hover,
+    .campus-bulletin .announcement-card:hover, .campus-news-grid .announcement-card:hover {
+        border-color: #9bb8de;
+        box-shadow: 0 3px 10px #0b20450d;
+    }
+
+.campus-bento .campus-feature-primary:hover {
+    border-color: var(--blue);
+}
+
+.public-header a:focus-visible, .public-header button:focus-visible,
+.public-footer a:focus-visible {
+    outline-color: var(--gold);
+}
+
+/* Laptop/tablet: retain clear navigation and predictable two-column layouts. */
+@media (max-width: 1050px) {
+    .campus-hero .hero-content {
+        min-height: 390px;
+        gap: 18px;
+    }
+
+    .campus-hero .hero-photo {
+        min-height: 390px;
+    }
+
+    .campus-hero .hero-copy {
+        padding-right: 4px;
+    }
+
+    .campus-hero h1 {
+        font-size: clamp(34px, 4.6vw, 48px);
+    }
+
+    .contact-page .campus-help-board {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .contact-page .campus-help-details {
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    }
+
+    .contact-page .campus-help-board .contact-office-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (min-width: 761px) and (max-width: 940px) {
+    .contact-page .campus-help-details {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .contact-page .campus-help-board .contact-office-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .public-nav {
+        gap: 10px;
+    }
+
+        .public-nav .public-links {
+            gap: 10px;
+        }
+
+        .public-nav .org-logo {
+            font-size: 18px;
+        }
+
+    .campus-login .login-campus-copy {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 760px) {
+    .public-shell .campus-hero {
+        padding: 18px 0;
+    }
+
+    .campus-hero .hero-content {
+        width: calc(100% - 32px);
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+        gap: 16px;
+    }
+
+    .campus-hero .hero-copy {
+        padding: 9px 0 0;
+    }
+
+    .campus-hero h1 {
+        font-size: clamp(34px, 8vw, 48px);
+    }
+
+    .campus-hero .hero-photo {
+        height: auto;
+        min-height: 0;
+        aspect-ratio: 1.55;
+    }
+
+    .campus-hero .hero-scroll {
+        padding: 11px 15px;
+    }
+
+    .campus-features .section-heading {
+        display: block;
+        margin-bottom: 15px;
+    }
+
+        .campus-features .section-heading h2 {
+            margin-bottom: 7px;
+        }
+
+    .campus-features .campus-bento,
+    .home-announcements .campus-bulletin,
+    .home-announcements .campus-bulletin:has(> .announcement-card:nth-child(2):last-child),
+    .home-community .split-layout,
+    .about-intro .about-heading,
+    .about-purpose-layout,
+    .about-roles .campus-role-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home-features .campus-bento .campus-feature-primary {
+        grid-row: auto;
+        padding: 0;
+    }
+
+    .home-features .campus-bento .campus-feature-updates,
+    .home-features .campus-bento .campus-feature-members {
+        padding: 15px;
+    }
+
+    .campus-bento .feature-photo {
+        height: 140px;
+    }
+
+    .home-community .split-layout, .about-intro .about-heading, .about-purpose-layout {
+        gap: 18px;
+    }
+
+    .about-intro .purpose-photo-frame img {
+        aspect-ratio: 1.65;
+    }
+
+    .about-roles .campus-role-grid .site-card {
+        padding: 17px;
+    }
+
+    .announcement-page .campus-news-grid .featured-announcement {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        padding: 17px;
+    }
+
+    .featured-announcement .announcement-date {
+        border-right: 0;
+        border-bottom: 1px solid #cad9ee;
+        padding: 0 0 10px;
+    }
+
+    .contact-page .campus-help-details,
+    .contact-page .campus-help-board .contact-office-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .public-shell .login-redesign {
+        padding: 20px 16px;
+    }
+
+    .campus-login {
+        max-width: 480px;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+        .campus-login .login-campus-copy {
+            padding: 17px;
+        }
+
+            .campus-login .login-campus-copy .org-logo {
+                display: none; /* The same brand link is already in the mobile navbar. */
+            }
+
+        .campus-login .login-intro-copy h2 {
+            font-size: 24px;
+        }
+
+        .campus-login .login-photo-frame {
+            display: block;
+            min-height: 0;
+        }
+
+            .campus-login .login-photo-frame img {
+                position: static;
+                height: auto;
+                min-height: 0;
+                aspect-ratio: 2.3;
+            }
+
+        .campus-login .login-fields {
+            padding: 22px 17px;
+        }
+
+    .campus-registration .registration-section {
+        padding: 13px 12px;
+    }
+
+        .campus-registration .registration-section .personal-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .public-shell .site-button,
+    .campus-bento .campus-feature, .campus-role-grid .site-card,
+    .campus-bulletin .announcement-card, .campus-news-grid .announcement-card,
+    .campus-registration .password-checks li, .contact-page .contact-faq-item summary i {
+        transition: none;
+    }
+}
+
+/* Public page refinement: one shared introduction rhythm and lighter features. */
+.public-shell .campus-hero,
+.public-shell .campus-page-intro,
+.public-shell .contact-page .campus-page-intro {
+    background: #edf3fb;
+    border-bottom: 1px solid #d8e3f1;
+}
+
+.public-shell .campus-page-intro,
+.public-shell .contact-page .campus-page-intro {
+    padding: 30px 0;
+}
+
+.campus-page-intro .intro-copy,
+.contact-page .campus-page-intro .intro-copy {
+    border-left: 4px solid var(--gold);
+    padding-left: 17px;
+}
+
+    .campus-page-intro .intro-copy h1,
+    .contact-page .campus-page-intro .intro-copy h1 {
+        display: block;
+        color: var(--navy);
+        font-size: clamp(30px, 3.2vw, 44px);
+        line-height: 1.15;
+        letter-spacing: -.035em;
+        margin: 0 0 9px;
+    }
+
+    .campus-page-intro .intro-copy p,
+    .contact-page .campus-page-intro .intro-copy p {
+        color: var(--muted);
+        font-size: 15px;
+        margin: 0;
+        max-width: 740px;
+        line-height: 1.65;
+    }
+
+.contact-page .campus-page-intro .contact-hero-inner {
+    width: calc(100% - 48px);
+    max-width: 1240px;
+    align-items: center;
+}
+
+.contact-page .campus-page-intro .contact-hero-action .site-button {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+}
+
+    .contact-page .campus-page-intro .contact-hero-action .site-button:hover {
+        background: #073b84;
+    }
+
+/* All three membership features have equal visual weight. */
+.public-shell .home-features {
+    padding: 43px 0;
+}
+
+.campus-features .section-heading {
+    display: block;
+    margin: 0 0 22px;
+}
+
+    .campus-features .section-heading h2 {
+        max-width: none;
+        margin: 0 0 8px;
+        color: var(--navy);
+        font-size: clamp(24px, 2.4vw, 34px);
+    }
+
+    .campus-features .section-heading p {
+        max-width: 660px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+.home-features .campus-feature-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+    margin-top: 0;
+}
+
+    .home-features .campus-feature-row .member-feature {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+        background: #f3f7fd;
+        border: 1px solid #dce6f3;
+        border-top: 3px solid #a6bfe4;
+        border-radius: 8px;
+        padding: 23px 21px;
+        box-shadow: none;
+        transition: border-color .15s, background-color .15s;
+    }
+
+        .home-features .campus-feature-row .member-feature:first-child {
+            background: #edf4fd;
+            border-top-color: var(--blue);
+        }
+
+        .home-features .campus-feature-row .member-feature:nth-child(2) {
+            background: #fff9ea;
+            border-color: #eddfbd;
+            border-top-color: #d9ac28;
+        }
+
+        .home-features .campus-feature-row .member-feature:hover {
+            border-color: #a4bad7;
+            background: #f0f5fc;
+        }
+
+        .home-features .campus-feature-row .member-feature:nth-child(2):hover {
+            background: #fff5db;
+            border-color: #d9bd77;
+        }
+
+        .home-features .campus-feature-row .member-feature .card-icon {
+            width: 42px;
+            height: 42px;
+            margin-bottom: 13px;
+        }
+
+        .home-features .campus-feature-row .member-feature h3 {
+            color: var(--navy);
+            font-size: 18px;
+            line-height: 1.35;
+            margin: 0 0 8px;
+        }
+
+        .home-features .campus-feature-row .member-feature p {
+            font-size: 14px;
+            line-height: 1.65;
+            margin: 0;
+        }
+
+/* Keep the left contact cards and the FAQ at matching top and bottom edges.
+   Let open answers grow naturally, and share spare height among closed rows. */
+@media (min-width: 1051px) {
+    .contact-page .campus-help-board {
+        align-items: stretch;
+    }
+
+    .contact-page .campus-help-details {
+        align-content: stretch;
+        grid-template-rows: auto auto;
+    }
+
+    .contact-page .campus-help-board .contact-faq-panel {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .contact-page .campus-help-board .contact-faq-list {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+    }
+
+    .contact-page .campus-help-board .contact-faq-item:not([open]) {
+        flex: 1 0 auto;
+    }
+
+        .contact-page .campus-help-board .contact-faq-item:not([open]) summary {
+            height: 100%;
+            min-height: 52px;
+        }
+}
+
+@media (max-width: 760px) {
+    .public-shell .campus-page-intro,
+    .public-shell .contact-page .campus-page-intro {
+        padding: 22px 0;
+    }
+
+    .campus-page-intro .intro-copy,
+    .contact-page .campus-page-intro .intro-copy {
+        padding-left: 12px;
+    }
+
+        .campus-page-intro .intro-copy p,
+        .contact-page .campus-page-intro .intro-copy p {
+            font-size: 14px;
+        }
+
+    .contact-page .campus-page-intro .contact-hero-inner {
+        width: calc(100% - 32px);
+    }
+
+    .public-shell .home-features {
+        padding: 29px 0;
+    }
+
+    .home-features .campus-feature-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+        .home-features .campus-feature-row .member-feature {
+            padding: 18px;
+        }
+
+            .home-features .campus-feature-row .member-feature .card-icon {
+                margin-bottom: 10px;
+            }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-features .campus-feature-row .member-feature {
+        transition: none;
+    }
+}
+
+/* Compact, consistent management filters and row actions. */
+.cms-page .cms-table-filter {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 8px 0 10px;
+}
+
+    .cms-page .cms-table-filter label {
+        color: var(--ink);
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .cms-page .cms-table-filter select {
+        width: 190px;
+        max-width: 100%;
+        color: var(--ink);
+        font-size: 13px;
+    }
+
+.cms-page .directory-actions {
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+    .cms-page .directory-actions .directory-button {
+        min-height: 34px;
+        padding: 6px 9px;
+    }
+
+.cms-page table.has-actions th:last-child,
+.cms-page table.has-actions td:last-child {
+    min-width: 146px;
+}
+
+    .cms-page table.has-actions td:last-child .directory-actions {
+        justify-content: flex-start;
+    }
+
+@media (max-width: 760px) {
+    .cms-page .cms-table-filter {
+        align-items: flex-start;
+        gap: 5px;
+    }
+
+        .cms-page .cms-table-filter label {
+            flex-basis: 100%;
+        }
+
+        .cms-page .cms-table-filter select {
+            width: min(100%, 230px);
+        }
+}
+
+/* Dashboard overview: compact horizontal statistic cards. */
+.dashboard-page .summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+    .dashboard-page .summary-grid .admin-card {
+        display: grid;
+        grid-template-columns: 38px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        min-height: 68px;
+        margin: 0;
+        padding: 11px 14px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: none;
+    }
+
+        .dashboard-page .summary-grid .admin-card:nth-child(n) {
+            border-top: 1px solid var(--border);
+        }
+
+    .dashboard-page .summary-grid .metric-icon {
+        position: static;
+        width: 38px;
+        height: 38px;
+        margin: 0;
+        font-size: 21px;
+        border-radius: 9px;
+    }
+
+    .dashboard-page .summary-grid .metric-copy {
+        min-width: 0;
+    }
+
+        .dashboard-page .summary-grid .metric-copy span,
+        .dashboard-page .summary-grid .metric-copy small {
+            display: block;
+            min-height: 0;
+            max-width: none;
+            margin: 0;
+            padding: 0;
+            overflow-wrap: break-word;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .dashboard-page .summary-grid .metric-copy span {
+            color: var(--navy);
+            font-weight: 750;
+        }
+
+        .dashboard-page .summary-grid .metric-copy small {
+            margin-top: 1px;
+            color: var(--muted);
+            font-weight: 400;
+        }
+
+    .dashboard-page .summary-grid strong {
+        margin: 0;
+        color: var(--navy);
+        font-size: 27px;
+        font-weight: 800;
+        line-height: 1.1;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .dashboard-page .summary-grid .admin-card.featured-metric {
+        background: var(--navy);
+        border-color: var(--navy);
+    }
+
+    .dashboard-page .summary-grid .featured-metric .metric-icon {
+        background: var(--gold);
+        color: var(--navy);
+    }
+
+    .dashboard-page .summary-grid .featured-metric .metric-copy span {
+        color: var(--gold);
+    }
+
+    .dashboard-page .summary-grid .featured-metric .metric-copy small {
+        color: #dce6f5;
+    }
+
+    .dashboard-page .summary-grid .featured-metric strong {
+        color: #fff;
+    }
+
+.dashboard-page .dashboard-meta {
+    padding-top: 7px;
+}
+
+@media (max-width: 1000px) {
+    .dashboard-page .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .dashboard-page .summary-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+        .dashboard-page .summary-grid .admin-card {
+            min-height: 62px;
+            padding: 9px 11px;
+            gap: 10px;
+        }
+
+        .dashboard-page .summary-grid strong {
+            font-size: 25px;
+        }
+}
+
+/* DataTables column controls: use the built-in order indicators and one compact menu. */
+.org-datatable .dt-column-header {
+    align-items: center;
+    gap: 4px;
+}
+
+.org-datatable .dt-column-order {
+    opacity: .85;
+    color: #64748b;
+}
+
+.org-datatable .dt-ordering-asc .dt-column-order,
+.org-datatable .dt-ordering-desc .dt-column-order {
+    color: var(--blue);
+    opacity: 1;
+}
+
+.org-column-menu {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 26px;
+    display: inline-grid;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    padding: 0;
+    background: transparent;
+    color: #536982;
+    cursor: pointer;
+}
+
+    .org-column-menu::before {
+        content: "filter_list";
+        font-family: "Material Icons";
+        font-size: 17px;
+        line-height: 1;
+        font-feature-settings: "liga";
+    }
+
+    .org-column-menu:hover,
+    .org-column-menu:focus-visible,
+    .org-column-menu[aria-expanded="true"],
+    .org-column-menu.is-filtered {
+        background: #dce8fa;
+        color: var(--blue);
+        border-color: #a9c1e4;
+    }
+
+.org-column-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    margin: 0 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #f6f8fc;
+    color: var(--navy);
+}
+
+    .org-column-panel[hidden] {
+        display: none !important;
+    }
+
+    .org-column-panel strong {
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .org-column-panel select.browser-default {
+        flex: 1 1 160px;
+        width: auto;
+        max-width: min(280px, 100%);
+        min-width: 0;
+        height: 35px;
+        margin: 0;
+        padding: 4px 8px;
+        font-size: 12px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--ink);
+    }
+
+.org-column-control {
+    min-height: 35px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--navy);
+    padding: 5px 9px;
+    font: inherit;
+    cursor: pointer;
+}
+
+    .org-column-control:hover,
+    .org-column-control:focus-visible {
+        border-color: var(--blue);
+        color: var(--blue);
+    }
+
+@media (max-width: 600px) {
+    .org-column-panel strong {
+        flex-basis: 100%;
+    }
+
+    .org-column-panel select.browser-default {
+        flex-basis: 100%;
+        max-width: 100%;
+    }
 }

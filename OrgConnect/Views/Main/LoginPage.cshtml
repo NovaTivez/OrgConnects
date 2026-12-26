@@ -4,14 +4,21 @@
 }
 <div hidden data-org-page="LoginPage">@Html.AntiForgeryToken()</div>
 <section class="login-redesign">
-    <div class="login-box">
-        <div class="login-intro">
-            <a class="org-logo" href="" ng-click="navigateFunc('Index')"><span class="org-mark"><i class="material-icons">hub</i></span>OrgConnect</a>
-            <div class="login-intro-copy"><h2>Your organization.<br />Your community.</h2><p>Access your member profile, committee assignment and organization updates.</p></div>
-            <img src="@Url.Content("~/Content/Images/student-meeting.png")" alt="Students at a collaborative meeting" />
+    <div class="login-box campus-login">
+        <div class="login-intro login-community-panel">
+            <div class="login-campus-copy">
+                <a class="org-logo" href="" ng-click="navigateFunc('Index')"><span class="org-mark"><i class="material-icons">hub</i></span>OrgConnect</a>
+                <div class="login-intro-copy"><h2>Your organization.<br />Your community.</h2><p>Access your member profile, committee assignment and organization updates.</p></div>
+            </div>
+            <div class="login-photo-frame">
+                <img src="@Url.Content("~/Content/Images/student-meeting.png")" alt="Students at a collaborative meeting" />
+            </div>
         </div>
         <div class="login-fields">
-            <div class="login-heading"><h1>Welcome back</h1><p>Enter your username and password to continue.</p></div>
+            <div class="login-heading">
+                <h1>Welcome back</h1>
+                <p>Enter your username and password to continue.</p>
+            </div>
             <form name="loginForm" ng-submit="loginFunc(loginForm)" novalidate>
                 <p class="login-error" role="alert" ng-show="loginError"><i class="material-icons" aria-hidden="true">error_outline</i>{{loginError}}</p>
                 <div class="input-field login-input">
@@ -50,7 +57,7 @@
                     </button>
                 </div>
 
-                <div class="registration-link">
+                <div class="registration-link login-register-panel">
                     <span>Not registered yet?</span>
                     <a href="" ng-click="navigateFunc('RegistrationPage')">Register here</a>
                 </div>

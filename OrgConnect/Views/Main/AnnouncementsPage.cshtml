@@ -6,29 +6,35 @@
 }
 <div hidden data-org-page="AnnouncementsPage">@Html.AntiForgeryToken()</div>
 
-<section class="site-intro announcements-intro">
-    <div class="site-width">
-        <h1>Announcements</h1>
-        <p>Stay informed about official organization updates, activities and important notices.</p>
+<section class="site-intro announcements-intro campus-page-intro">
+    <div class="site-width announcements-heading">
+        <div class="intro-copy">
+            <h1>Announcements</h1>
+            <p>Stay informed about official organization updates, activities and important notices.</p>
+        </div>
     </div>
 </section>
 <section class="site-section announcement-page">
     <div class="site-width">
         @if (Model.Any())
         {
-            <div class="announcement-grid">
+            <div class="announcement-grid campus-news-grid">
                 @{ bool first = true; }
                 @foreach (var item in Model)
                 {
                     <article class="site-card announcement-card @(first ? "featured-announcement" : "")">
-                        @if (first)
-                        {<span class="announcement-latest">Latest announcement</span>}
-                        <small>
-                            <i class="material-icons" aria-hidden="true">calendar_today</i>
-                            @(item.publishedAt.HasValue ? item.publishedAt.Value.ToString("MMMM d, yyyy") : "Published")
-                        </small>
-                        <h3>@item.title</h3>
-                        <p>@item.message</p>
+                        <div class="announcement-date">
+                            @if (first)
+                            {<span class="announcement-latest">Latest announcement</span>}
+                            <small>
+                                <i class="material-icons" aria-hidden="true">calendar_today</i>
+                                @(item.publishedAt.HasValue ? item.publishedAt.Value.ToString("MMMM d, yyyy") : "Published")
+                            </small>
+                        </div>
+                        <div class="announcement-card-content">
+                            <h3>@item.title</h3>
+                            <p>@item.message</p>
+                        </div>
                     </article>
                     first = false;
                 }

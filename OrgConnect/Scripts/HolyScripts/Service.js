@@ -60,6 +60,9 @@
     this.GetDashboardDataFunc = function (year) {
         return $http.get("/Main/GetDashboardData", { params: { year: year }, timeout: 30000 });
     };
+    this.RemoveCMSRecordFunc = function (type, id) {
+        return $http.post("/Main/RemoveCMSRecord", { type: type, id: id });
+    };
     this.SavePageFunc = function (data) {
         return $http.post("/Main/SavePage", data);
     };

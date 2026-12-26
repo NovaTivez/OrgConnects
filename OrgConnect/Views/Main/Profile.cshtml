@@ -9,11 +9,12 @@
 <div hidden data-org-page="Profile">@Html.AntiForgeryToken()</div>
 <section class="profile-page">
     <div class="site-width">
-        <h1>My Profile</h1>
-        <p>View your registered details and current committee assignment.</p>
+        <div class="profile-heading">
+            <div><h1>My Profile</h1><p>View your registered details and current committee assignment.</p></div>
+        </div>
         <article class="site-card profile-summary">
-            <span class="avatar" aria-hidden="true">@initials.ToUpperInvariant()</span>
-            <div>
+            <span class="avatar profile-avatar" aria-hidden="true">@initials.ToUpperInvariant()</span>
+            <div class="profile-identity">
                 <h2>@Model.FName @Model.MName @Model.LName</h2>
                 <span class="status-pill @statusClass">@Model.Status</span>
                 <p>Member ID: @Model.MemberID</p>
@@ -25,7 +26,7 @@
             </div>
         </article>
         <div class="profile-columns">
-            <article class="site-card">
+            <article class="site-card profile-details-card">
                 <h2><i class="material-icons" aria-hidden="true">person_outline</i> Account &amp; Contact Information</h2>
                 <dl class="profile-grid">
                     <dt>Username</dt>
@@ -36,7 +37,7 @@
                     <dd>@Model.ContactNumber</dd>
                 </dl>
             </article>
-            <article class="site-card">
+            <article class="site-card profile-details-card">
                 <h2><i class="material-icons" aria-hidden="true">verified_user</i> Membership &amp; Support</h2>
                 <dl class="profile-grid">
                     <dt>Account access</dt>

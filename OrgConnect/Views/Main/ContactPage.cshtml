@@ -10,25 +10,27 @@
 }
 <div hidden data-org-page="ContactPage">@Html.AntiForgeryToken()</div>
 <div class="contact-page">
-    <section class="contact-hero">
+    <section class="contact-hero campus-page-intro">
         <div class="site-width contact-hero-inner">
-            <div>
+            <div class="intro-copy">
                 <h1>Contact Us</h1>
                 <p>Need help with membership, committee assignments or your account? Get in touch with the organization.</p>
             </div>
-            @if (settings != null && !String.IsNullOrWhiteSpace(settings.contactEmail))
-            {
-                <a class="site-button gold-button" href="mailto:@settings.contactEmail">
-                    <i class="material-icons" aria-hidden="true">mail_outline</i> Send an Email
-                </a>
-            }
+            <div class="contact-hero-action">
+                @if (settings != null && !String.IsNullOrWhiteSpace(settings.contactEmail))
+                {
+                    <a class="site-button gold-button" href="mailto:@settings.contactEmail">
+                        <i class="material-icons" aria-hidden="true">mail_outline</i> Send an Email
+                    </a>
+                }
+            </div>
         </div>
     </section>
 
     <section class="contact-main" aria-label="Contact information and frequently asked questions">
-        <div class="site-width contact-board">
-            <div class="contact-information">
-                <article class="contact-panel">
+        <div class="site-width contact-board campus-help-board">
+            <div class="contact-information contact-card-grid campus-help-details">
+                <article class="contact-panel contact-organization-panel">
                     <div class="contact-panel-heading">
                         <span class="contact-panel-icon"><i class="material-icons" aria-hidden="true">business</i></span>
                         <div><h2>Organization Information</h2><p>Reach the right person for assistance.</p></div>
@@ -106,7 +108,7 @@
                     <span class="contact-panel-icon"><i class="material-icons" aria-hidden="true">help_outline</i></span>
                     <div><h2 id="contactFaqTitle">Frequently Asked Questions</h2><p>Quick answers about using OrgConnect.</p></div>
                 </div>
-                <div class="contact-faq-list">
+                <div class="contact-faq-list faq-cards">
                     <details class="contact-faq-item" name="contact-faq" open>
                         <summary>
                             <span>How do I register as a member?</span>

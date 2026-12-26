@@ -430,18 +430,44 @@ namespace OrgConnect.Controllers
         public JsonResult RemoveMember(int memberID)
         {
             if (!ValidToken()) return Error("Refresh the page and try again.");
-            using (var db = new OrgConnectContext())
+            try
             {
-                if (!IsAdmin(db)) return Error("Administrator access required.", 403);
-                var m = db.tbl_members.Find(memberID);
-                var status = db.tbl_membership_status.FirstOrDefault(x => x.statusName == "Inactive");
-                if (m == null || status == null || m.userID == CurrentUserID()) return Error("Unable to deactivate this member.");
-                m.membershipStatusID = status.membershipStatusID;
-                m.updatedAt = DateTime.Now;
-                var u = db.tbl_users.Find(m.userID);
-                if (u != null) { u.isActive = 0; u.updatedAt = DateTime.Now; }
-                AddLog(db, "Deactivated member " + m.memberCode);
-                return Json(GetMemberData(db));
+                using (var db = new OrgConnectContext())
+                {
+                    if (!IsAdmin(db)) return Error("Administrator access required.", 403);
+                    var m = db.tbl_members.Find(memberID);
+                    if (m == null) return Error("Member not found.");
+                    if (m.userID == CurrentUserID()) return Error("You cannot delete your own account.");
+
+                    var u = db.tbl_users.Find(m.userID);
+                    if (u == null) return Error("The linked user account was not found.");
+                    int userID = u.userID;
+
+                    // Keep existing published content, settings and audit records intact.
+                    if (db.tbl_members.Any(x => x.userID == userID && x.memberID != memberID) ||
+                        db.tbl_announcements.Any(x => x.createdBy == userID) ||
+                        db.tbl_content_pages.Any(x => x.updatedBy == userID) ||
+                        db.tbl_organization_settings.Any(x => x.updatedBy == userID) ||
+                        db.tbl_activity_logs.Any(x => x.userID == userID))
+                        return Error("This account is linked to existing records. Use Edit to make the member inactive and disable account access.");
+
+                    using (var transaction = db.Database.BeginTransaction())
+                    {
+                        string code = m.memberCode;
+                        db.tbl_members.Remove(m);
+                        db.SaveChanges();
+                        db.tbl_users.Remove(u);
+                        AddLog(db, "Deleted member " + code);
+                        var rows = GetMemberData(db);
+                        transaction.Commit();
+                        return Json(rows);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError(ex.ToString());
+                return Error("Unable to delete the member. Check linked database records and try again.");
             }
         }
 
@@ -697,6 +723,64 @@ namespace OrgConnect.Controllers
                 data.isActive = assignment.isActive == 1 ? 1 : 0; data.updatedAt = DateTime.Now;
                 AddLog(db, "Saved assignment: " + committee.committeeName + " / " + position.positionName);
                 return Json(new { Success = true });
+            }
+        }
+
+        [HttpPost]
+        public JsonResult RemoveCMSRecord(string type, int id)
+        {
+            if (!ValidToken()) return Error("Refresh the page and try again.");
+            try
+            {
+                using (var db = new OrgConnectContext())
+                {
+                    if (!IsAdmin(db)) return Error("Administrator access required.", 403);
+                    if (type == "announcement")
+                    {
+                        var data = db.tbl_announcements.Find(id);
+                        if (data == null) return Error("Announcement not found.");
+                        db.tbl_announcements.Remove(data);
+                        AddLog(db, "Deleted announcement: " + data.title);
+                    }
+                    else if (type == "committee")
+                    {
+                        var data = db.tbl_committees.Find(id);
+                        if (data == null) return Error("Committee not found.");
+                        if (data.committeeName == "Executive Committee")
+                            return Error("The Executive Committee cannot be deleted.");
+                        if (db.tbl_committee_positions.Any(x => x.committeeID == id))
+                            return Error("Remove linked assignments before deleting this committee.");
+                        db.tbl_committees.Remove(data);
+                        AddLog(db, "Deleted committee: " + data.committeeName);
+                    }
+                    else if (type == "position")
+                    {
+                        var data = db.tbl_positions.Find(id);
+                        if (data == null) return Error("Position not found.");
+                        if (new[] { "President", "Vice President", "Secretary", "Treasurer" }.Contains(data.positionName))
+                            return Error("Executive positions cannot be deleted.");
+                        if (db.tbl_committee_positions.Any(x => x.positionID == id))
+                            return Error("Remove linked assignments before deleting this position.");
+                        db.tbl_positions.Remove(data);
+                        AddLog(db, "Deleted position: " + data.positionName);
+                    }
+                    else if (type == "assignment")
+                    {
+                        var data = db.tbl_committee_positions.Find(id);
+                        if (data == null) return Error("Assignment not found.");
+                        if (db.tbl_members.Any(x => x.committeePositionID == id))
+                            return Error("Reassign linked members before deleting this assignment.");
+                        db.tbl_committee_positions.Remove(data);
+                        AddLog(db, "Deleted assignment: " + id);
+                    }
+                    else return Error("Invalid record type.");
+                    return Json(new { Success = true });
+                }
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError(ex.ToString());
+                return Error("Could not delete the record.");
             }
         }
 
